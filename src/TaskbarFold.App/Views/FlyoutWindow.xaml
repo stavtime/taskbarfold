@@ -5,6 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:TaskbarFold.App.ViewModels"
         xmlns:conv="clr-namespace:TaskbarFold.App.Converters"
+        xmlns:t="clr-namespace:TaskbarFold.Core.Localization;assembly=TaskbarFold.Core"
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance vm:FlyoutViewModel}"
         WindowStyle="None"
@@ -13,6 +14,7 @@
         Topmost="True"
         SizeToContent="WidthAndHeight"
         Background="Transparent"
+        FontFamily="{StaticResource UiFont}"
         UseLayoutRounding="True"
         SnapsToDevicePixels="True">
 
@@ -21,13 +23,16 @@
         <conv:NullToVisibilityConverter x:Key="NullToVisibility" />
         <conv:StringToVisibilityConverter x:Key="StringToVisibility" />
 
-        <!-- One tile: icon, optional label, quick-launch number, broken-state badge. -->
+        <!-- One tile: icon, optional label, quick-launch number, broken-state badge.
+             Text is white on purpose: it sits on the group's own colour, not on the theme. -->
         <DataTemplate x:Key="ShortcutTile" DataType="{x:Type vm:ShortcutItemViewModel}">
             <Border x:Name="Tile"
-                    Margin="3"
-                    Padding="6,8"
-                    CornerRadius="8"
+                    Margin="2"
+                    Padding="6,10,6,8"
+                    CornerRadius="6"
                     Background="Transparent"
+                    BorderThickness="1"
+                    BorderBrush="Transparent"
                     Cursor="Hand"
                     ToolTip="{Binding Tooltip}"
                     Tag="{Binding DataContext, RelativeSource={RelativeSource AncestorType=Window}}"
@@ -39,30 +44,30 @@
                     DragOver="OnTileDragOver">
                 <Border.ContextMenu>
                     <ContextMenu>
-                        <MenuItem Header="Open"
+                        <MenuItem Header="{x:Static t:Text.Open}"
                                   Command="{Binding PlacementTarget.Tag.LaunchCommand,
                                                     RelativeSource={RelativeSource AncestorType=ContextMenu}}"
                                   CommandParameter="{Binding}" />
-                        <MenuItem Header="Run as administrator"
+                        <MenuItem Header="{x:Static t:Text.RunAsAdministrator}"
                                   Command="{Binding PlacementTarget.Tag.RunAsAdminCommand,
                                                     RelativeSource={RelativeSource AncestorType=ContextMenu}}"
                                   CommandParameter="{Binding}" />
                         <Separator />
-                        <MenuItem Header="Open file location"
+                        <MenuItem Header="{x:Static t:Text.OpenFileLocation}"
                                   Command="{Binding PlacementTarget.Tag.OpenFileLocationCommand,
                                                     RelativeSource={RelativeSource AncestorType=ContextMenu}}"
                                   CommandParameter="{Binding}" />
-                        <MenuItem Header="Properties"
+                        <MenuItem Header="{x:Static t:Text.Properties}"
                                   Command="{Binding PlacementTarget.Tag.ShowPropertiesCommand,
                                                     RelativeSource={RelativeSource AncestorType=ContextMenu}}"
                                   CommandParameter="{Binding}" />
-                        <MenuItem Header="Find it again"
+                        <MenuItem Header="{x:Static t:Text.FindAgain}"
                                   Command="{Binding PlacementTarget.Tag.RebindCommand,
                                                     RelativeSource={RelativeSource AncestorType=ContextMenu}}"
                                   CommandParameter="{Binding}"
                                   Visibility="{Binding IsBroken, Converter={StaticResource BoolToVisibility}}" />
                         <Separator />
-                        <MenuItem Header="Remove from group"
+                        <MenuItem Header="{x:Static t:Text.RemoveShortcut}"
                                   Command="{Binding PlacementTarget.Tag.RemoveFromGroupCommand,
                                                     RelativeSource={RelativeSource AncestorType=ContextMenu}}"
                                   CommandParameter="{Binding}" />
@@ -77,24 +82,24 @@
                                RenderOptions.BitmapScalingMode="HighQuality" />
 
                         <!-- Stand-in for a shortcut whose icon could not be rendered. -->
-                        <Border CornerRadius="6"
-                                Background="{DynamicResource SurfaceRaisedBrush}"
-                                BorderBrush="{DynamicResource BorderBrush}"
-                                BorderThickness="1"
+                        <Border CornerRadius="8"
+                                Background="{DynamicResource BadgeBrush}"
                                 Visibility="{Binding Icon, Converter={StaticResource NullToVisibility}}">
-                            <TextBlock Text="?"
-                                       HorizontalAlignment="Center"
-                                       VerticalAlignment="Center"
-                                       FontSize="16"
-                                       Foreground="{DynamicResource TextMutedBrush}" />
+                            <TextBlock Text="{StaticResource GlyphApps}"
+                                       Style="{StaticResource Glyph}"
+                                       FontSize="18"
+                                       Foreground="#CCFFFFFF" />
                         </Border>
 
                         <Border Visibility="{Binding IsBroken, Converter={StaticResource BoolToVisibility}}"
                                 HorizontalAlignment="Right"
                                 VerticalAlignment="Bottom"
-                                Width="14" Height="14"
-                                CornerRadius="7"
-                                Background="{DynamicResource DangerBrush}">
+                                Margin="0,0,-4,-4"
+                                Width="16" Height="16"
+                                CornerRadius="8"
+                                BorderBrush="#40000000"
+                                BorderThickness="1"
+                                Background="{DynamicResource DangerFillBrush}">
                             <TextBlock Text="!"
                                        FontSize="10"
                                        FontWeight="Bold"
@@ -106,28 +111,28 @@
                         <Border Visibility="{Binding HasQuickLaunchNumber, Converter={StaticResource BoolToVisibility}}"
                                 HorizontalAlignment="Left"
                                 VerticalAlignment="Top"
-                                MinWidth="14" Height="14"
-                                Padding="3,0"
+                                Margin="-6,-8,0,0"
+                                MinWidth="15" Height="15"
+                                Padding="4,0"
                                 CornerRadius="4"
-                                Opacity="0.75"
-                                Background="{DynamicResource SurfaceAltBrush}">
+                                Background="{DynamicResource BadgeBrush}">
                             <TextBlock Text="{Binding Ordinal}"
-                                       FontSize="9"
-                                       Foreground="{DynamicResource TextMutedBrush}"
+                                       FontSize="10"
+                                       FontWeight="SemiBold"
+                                       Foreground="#E6FFFFFF"
                                        HorizontalAlignment="Center"
                                        VerticalAlignment="Center" />
                         </Border>
                     </Grid>
 
                     <TextBlock Text="{Binding DisplayName}"
-                               Margin="0,6,0,0"
+                               Margin="0,7,0,0"
                                MaxWidth="76"
                                TextAlignment="Center"
                                TextTrimming="CharacterEllipsis"
                                TextWrapping="NoWrap"
-                               FontFamily="Segoe UI"
-                               FontSize="11"
-                               Foreground="{DynamicResource TextBrush}"
+                               FontSize="12"
+                               Foreground="White"
                                Visibility="{Binding DataContext.ShowLabels,
                                                     RelativeSource={RelativeSource AncestorType=Window},
                                                     Converter={StaticResource BoolToVisibility}}" />
@@ -135,14 +140,15 @@
             </Border>
 
             <DataTemplate.Triggers>
-                <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                    <Setter TargetName="Tile" Property="Background" Value="{DynamicResource SelectionBrush}" />
-                </DataTrigger>
                 <Trigger SourceName="Tile" Property="IsMouseOver" Value="True">
-                    <Setter TargetName="Tile" Property="Background" Value="{DynamicResource HoverBrush}" />
+                    <Setter TargetName="Tile" Property="Background" Value="{DynamicResource TileHoverBrush}" />
                 </Trigger>
+                <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                    <Setter TargetName="Tile" Property="Background" Value="{DynamicResource TileSelectedBrush}" />
+                    <Setter TargetName="Tile" Property="BorderBrush" Value="#66FFFFFF" />
+                </DataTrigger>
                 <DataTrigger Binding="{Binding IsBroken}" Value="True">
-                    <Setter TargetName="Tile" Property="Opacity" Value="0.55" />
+                    <Setter TargetName="Tile" Property="Opacity" Value="0.6" />
                 </DataTrigger>
             </DataTemplate.Triggers>
         </DataTemplate>
@@ -150,24 +156,36 @@
 
     <!-- RenderTransform drives the open animation; the border carries the visible chrome. -->
     <Border x:Name="Root"
-            CornerRadius="12"
-            Padding="8"
+            CornerRadius="8"
+            Padding="6"
             Background="{Binding Background}"
-            BorderBrush="{DynamicResource BorderSubtleBrush}"
+            BorderBrush="{DynamicResource FlyoutStrokeBrush}"
             BorderThickness="1"
             RenderTransformOrigin="0.5,0.5">
         <Border.RenderTransform>
             <TranslateTransform x:Name="SlideTransform" />
         </Border.RenderTransform>
 
-        <StackPanel MinWidth="180">
+        <StackPanel MinWidth="200">
+
+            <TextBlock Text="{Binding Title}"
+                       Margin="10,4,10,6"
+                       FontSize="13"
+                       FontWeight="SemiBold"
+                       Foreground="White"
+                       TextTrimming="CharacterEllipsis" />
 
             <!-- Search box, revealed by typing rather than always taking up room. -->
-            <TextBox x:Name="SearchBox"
-                     Style="{StaticResource FieldBox}"
-                     Margin="3,3,3,6"
-                     Visibility="Collapsed"
-                     Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+            <Grid x:Name="SearchPanel" Margin="2,0,2,6" Visibility="{Binding Visibility, ElementName=SearchBox}">
+                <TextBox x:Name="SearchBox"
+                         Visibility="Collapsed"
+                         Padding="34,5,10,6"
+                         Tag="{x:Static t:Text.Search}"
+                         Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBlock Text="{StaticResource GlyphSearch}" Style="{StaticResource Glyph}" FontSize="14"
+                           HorizontalAlignment="Left" Margin="12,0,0,0" IsHitTestVisible="False"
+                           Foreground="{DynamicResource TextTertiaryBrush}" />
+            </Grid>
 
             <ItemsControl x:Name="Tiles"
                           ItemsSource="{Binding VisibleItems}"
@@ -179,24 +197,31 @@
                 </ItemsControl.ItemsPanel>
             </ItemsControl>
 
-            <TextBlock Text="This group is empty. Add shortcuts in settings."
-                       Style="{StaticResource MutedText}"
-                       Margin="8"
+            <TextBlock Text="{x:Static t:Text.EmptyGroup}"
+                       FontSize="13"
+                       Foreground="#D9FFFFFF"
+                       Margin="10,4,10,10"
                        TextWrapping="Wrap"
-                       MaxWidth="200"
+                       MaxWidth="220"
                        Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}" />
 
             <!-- Failures are explained in place instead of in a modal dialog. -->
-            <Border Margin="3,6,3,0"
-                    Padding="8,6"
+            <Border Margin="2,6,2,2"
+                    Padding="10,8"
                     CornerRadius="6"
-                    Background="{DynamicResource SurfaceAltBrush}"
+                    Background="{DynamicResource PopupBrush}"
+                    BorderBrush="{DynamicResource PopupStrokeBrush}"
+                    BorderThickness="1"
                     Visibility="{Binding ErrorMessage, Converter={StaticResource StringToVisibility}}">
-                <TextBlock Text="{Binding ErrorMessage}"
-                           Style="{StaticResource MutedText}"
-                           Foreground="{DynamicResource DangerBrush}"
-                           TextWrapping="Wrap"
-                           MaxWidth="240" />
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Left" Text="{StaticResource GlyphWarning}" Style="{StaticResource Glyph}"
+                               Foreground="{DynamicResource DangerBrush}" VerticalAlignment="Top" Margin="0,1,8,0" FontSize="14" />
+                    <TextBlock Text="{Binding ErrorMessage}"
+                               Style="{StaticResource BodyText}"
+                               FontSize="13"
+                               TextWrapping="Wrap"
+                               MaxWidth="260" />
+                </DockPanel>
             </Border>
         </StackPanel>
     </Border>

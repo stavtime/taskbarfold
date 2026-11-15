@@ -3,30 +3,68 @@
 
     <!-- Light palette. Every key in Dark.xaml must have a counterpart here. -->
 
-    <Color x:Key="SurfaceColor">#FAFAFC</Color>
-    <Color x:Key="AccentColor">#2F6FE0</Color>
+    <Color x:Key="SurfaceColor">#F3F3F3</Color>
+    <Color x:Key="AccentColor">#2563EB</Color>
 
-    <SolidColorBrush x:Key="SurfaceBrush" Color="#FAFAFC" />
-    <SolidColorBrush x:Key="SurfaceAltBrush" Color="#F0F0F4" />
-    <SolidColorBrush x:Key="SurfaceRaisedBrush" Color="#FFFFFF" />
-    <SolidColorBrush x:Key="FlyoutBackgroundBrush" Color="#F2FAFAFC" />
+    <!-- Window and layers -->
+    <SolidColorBrush x:Key="WindowBrush" Color="#F3F3F3" />
+    <SolidColorBrush x:Key="LayerBrush" Color="#80FFFFFF" />
+    <SolidColorBrush x:Key="LayerStrokeBrush" Color="#0F000000" />
+    <SolidColorBrush x:Key="CardBrush" Color="#B3FFFFFF" />
+    <SolidColorBrush x:Key="CardStrokeBrush" Color="#0F000000" />
+    <SolidColorBrush x:Key="PopupBrush" Color="#F9F9F9" />
+    <SolidColorBrush x:Key="PopupStrokeBrush" Color="#24000000" />
+    <SolidColorBrush x:Key="DividerBrush" Color="#0F000000" />
 
-    <SolidColorBrush x:Key="TextBrush" Color="#16161A" />
-    <SolidColorBrush x:Key="TextMutedBrush" Color="#5F5F6B" />
+    <!-- Controls -->
+    <SolidColorBrush x:Key="ControlBrush" Color="#B3FFFFFF" />
+    <SolidColorBrush x:Key="ControlHoverBrush" Color="#80F9F9F9" />
+    <SolidColorBrush x:Key="ControlPressedBrush" Color="#4DF9F9F9" />
+    <SolidColorBrush x:Key="ControlFocusedBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="ControlStrokeBrush" Color="#14000000" />
+    <SolidColorBrush x:Key="ControlStrongStrokeBrush" Color="#72000000" />
+    <SolidColorBrush x:Key="ControlUnderlineBrush" Color="#38000000" />
+    <SolidColorBrush x:Key="SubtleHoverBrush" Color="#09000000" />
+    <SolidColorBrush x:Key="SubtlePressedBrush" Color="#06000000" />
+    <SolidColorBrush x:Key="SelectedBrush" Color="#0D000000" />
+    <SolidColorBrush x:Key="TrackBrush" Color="#38000000" />
+    <SolidColorBrush x:Key="ThumbBrush" Color="#FFFFFF" />
+
+    <!-- Text -->
+    <SolidColorBrush x:Key="TextBrush" Color="#1B1B1B" />
+    <SolidColorBrush x:Key="TextMutedBrush" Color="#5C5C5C" />
+    <SolidColorBrush x:Key="TextTertiaryBrush" Color="#8A8A8A" />
     <SolidColorBrush x:Key="TextInvertedBrush" Color="#FFFFFF" />
 
-    <SolidColorBrush x:Key="AccentBrush" Color="#2F6FE0" />
-    <SolidColorBrush x:Key="AccentHoverBrush" Color="#4A84EA" />
-    <SolidColorBrush x:Key="AccentPressedBrush" Color="#2456B4" />
+    <!-- Accent -->
+    <SolidColorBrush x:Key="AccentBrush" Color="#2563EB" />
+    <SolidColorBrush x:Key="AccentHoverBrush" Color="#3B74EE" />
+    <SolidColorBrush x:Key="AccentPressedBrush" Color="#1D4FC2" />
+    <SolidColorBrush x:Key="AccentTextBrush" Color="#1D4FC2" />
+    <SolidColorBrush x:Key="AccentSubtleBrush" Color="#262563EB" />
 
-    <SolidColorBrush x:Key="BorderBrush" Color="#D8D8DF" />
-    <SolidColorBrush x:Key="BorderSubtleBrush" Color="#E8E8EE" />
+    <!-- Status -->
+    <SolidColorBrush x:Key="DangerBrush" Color="#C42B1C" />
+    <SolidColorBrush x:Key="DangerFillBrush" Color="#C42B1C" />
+    <SolidColorBrush x:Key="WarningBrush" Color="#9D5D00" />
+    <SolidColorBrush x:Key="InfoBarBrush" Color="#FBFBFB" />
 
+    <!-- Flyout -->
+    <SolidColorBrush x:Key="FlyoutBackgroundBrush" Color="#F2F9F9F9" />
+    <SolidColorBrush x:Key="FlyoutStrokeBrush" Color="#33FFFFFF" />
+    <SolidColorBrush x:Key="TileHoverBrush" Color="#1FFFFFFF" />
+    <SolidColorBrush x:Key="TilePressedBrush" Color="#14FFFFFF" />
+    <SolidColorBrush x:Key="TileSelectedBrush" Color="#2EFFFFFF" />
+    <SolidColorBrush x:Key="BadgeBrush" Color="#40000000" />
+
+    <!-- Names kept from the first palette, for anything still referring to them. -->
+    <SolidColorBrush x:Key="SurfaceBrush" Color="#F3F3F3" />
+    <SolidColorBrush x:Key="SurfaceAltBrush" Color="#FBFBFB" />
+    <SolidColorBrush x:Key="SurfaceRaisedBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="BorderBrush" Color="#E0E0E0" />
+    <SolidColorBrush x:Key="BorderSubtleBrush" Color="#EBEBEB" />
     <SolidColorBrush x:Key="HoverBrush" Color="#14000000" />
-    <SolidColorBrush x:Key="PressedBrush" Color="#22000000" />
-    <SolidColorBrush x:Key="SelectionBrush" Color="#552F6FE0" />
-
-    <SolidColorBrush x:Key="DangerBrush" Color="#D14338" />
-    <SolidColorBrush x:Key="WarningBrush" Color="#B67A17" />
+    <SolidColorBrush x:Key="PressedBrush" Color="#0D000000" />
+    <SolidColorBrush x:Key="SelectionBrush" Color="#552563EB" />
 
 </ResourceDictionary>

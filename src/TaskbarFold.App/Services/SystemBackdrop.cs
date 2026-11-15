@@ -20,6 +20,7 @@ public static class SystemBackdrop
     private const int DWMWA_WINDOW_CORNER_PREFERENCE = 33;
     private const int DWMWA_SYSTEMBACKDROP_TYPE = 38;
 
+    private const int DWMSBT_MAINWINDOW = 2;      // Mica, the material of app windows
     private const int DWMSBT_TRANSIENTWINDOW = 3; // acrylic, the flyout material
     private const int DWMWCP_ROUND = 2;
 
@@ -31,7 +32,17 @@ public static class SystemBackdrop
     /// Enables the acrylic material. The window's own background must be transparent and
     /// the client area extended, otherwise WPF paints over the backdrop the DWM composes.
     /// </summary>
-    public static bool TryApplyAcrylic(Window window, bool dark)
+    public static bool TryApplyAcrylic(Window window, bool dark) =>
+        TryApply(window, dark, DWMSBT_TRANSIENTWINDOW);
+
+    /// <summary>
+    /// Enables Mica, the material Windows 11 uses behind application windows. The caller
+    /// sets the window background to transparent when this returns true.
+    /// </summary>
+    public static bool TryApplyMica(Window window, bool dark) =>
+        TryApply(window, dark, DWMSBT_MAINWINDOW);
+
+    private static bool TryApply(Window window, bool dark, int backdropType)
     {
         ArgumentNullException.ThrowIfNull(window);
 
@@ -57,7 +68,7 @@ public static class SystemBackdrop
             var margins = new MARGINS { cxLeftWidth = -1, cxRightWidth = -1, cyTopHeight = -1, cyBottomHeight = -1 };
             DwmExtendFrameIntoClientArea(handle, ref margins);
 
-            SetAttribute(handle, DWMWA_SYSTEMBACKDROP_TYPE, DWMSBT_TRANSIENTWINDOW);
+            SetAttribute(handle, DWMWA_SYSTEMBACKDROP_TYPE, backdropType);
             ApplyRoundedCorners(window);
             SetDarkMode(window, dark);
             return true;

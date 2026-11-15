@@ -1,4 +1,5 @@
 using TaskbarFold.Core.Models;
+using TaskbarFold.Core.Localization;
 
 namespace TaskbarFold.Core.Services;
 
@@ -6,7 +7,7 @@ namespace TaskbarFold.Core.Services;
 public sealed class ConfigReadOnlyException : IOException
 {
     public ConfigReadOnlyException()
-        : base("Settings cannot be saved because the configuration was written by a newer version of TaskbarFold. Update TaskbarFold to edit it.")
+        : base(Text.ConfigReadOnly)
     {
     }
 }

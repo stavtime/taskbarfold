@@ -9,6 +9,7 @@ using TaskbarFold.App.Views;
 using TaskbarFold.Core.Interop;
 using TaskbarFold.Core.Models;
 using TaskbarFold.Core.Services;
+using TaskbarFold.Core.Localization;
 
 namespace TaskbarFold.App.Services;
 
@@ -169,12 +170,12 @@ public sealed class AppHost : IDisposable
         {
             case ConfigLoadStatus.Recovered:
                 Log.Error($"The configuration was unreadable and has been reset. Backup: {result.BackupPath ?? "none"}. {result.Error}");
-                ShowTrayMessage("TaskbarFold", "Your configuration could not be read and has been reset. The damaged file was kept as a backup.");
+                ShowTrayMessage(Text.AppName, Text.ConfigRecovered);
                 break;
 
             case ConfigLoadStatus.TooNew:
                 Log.Error(result.Error ?? "The configuration was written by a newer version.");
-                ShowTrayMessage("TaskbarFold", "This configuration was written by a newer version of TaskbarFold. It has been left untouched.");
+                ShowTrayMessage(Text.AppName, Text.ConfigTooNew);
                 break;
 
             case ConfigLoadStatus.Migrated:
@@ -267,7 +268,7 @@ public sealed class AppHost : IDisposable
                 .Where(g => failed.Contains(g.Id))
                 .Select(g => g.Name);
 
-            ShowTrayMessage("TaskbarFold", $"These hotkeys are already in use: {string.Join(", ", names)}");
+            ShowTrayMessage(Text.AppName, Text.HotkeysInUse(string.Join(", ", names)));
         }
     }
 
@@ -369,7 +370,7 @@ public sealed class AppHost : IDisposable
 
         if (_settingsWindow is null)
         {
-            _settingsWindow = new SettingsWindow(_settingsViewModel);
+            _settingsWindow = new SettingsWindow(_settingsViewModel) { IsDark = _theme.IsDark };
         }
 
         _settingsWindow.Show();
@@ -463,12 +464,12 @@ public sealed class AppHost : IDisposable
     {
         var menu = new ContextMenu();
 
-        var settingsItem = new MenuItem { Header = "Settings" };
+        var settingsItem = new MenuItem { Header = Text.TraySettings };
         settingsItem.Click += (_, _) => ShowSettings();
 
         var startupItem = new MenuItem
         {
-            Header = "Start with Windows",
+            Header = Text.StartWithWindows,
             IsCheckable = true,
             IsChecked = _autoStart.IsEnabled,
         };
@@ -486,13 +487,13 @@ public sealed class AppHost : IDisposable
             }
         };
 
-        var folderItem = new MenuItem { Header = "Open the shortcuts folder" };
+        var folderItem = new MenuItem { Header = Text.TrayOpenLinksFolder };
         folderItem.Click += (_, _) => _pinService.OpenLinksFolder();
 
-        var refreshItem = new MenuItem { Header = "Refresh pinned taskbar icons" };
+        var refreshItem = new MenuItem { Header = Text.TrayRefreshIcons };
         refreshItem.Click += (_, _) => RefreshPinnedIcons();
 
-        var exitItem = new MenuItem { Header = "Exit" };
+        var exitItem = new MenuItem { Header = Text.TrayExit };
         exitItem.Click += (_, _) => Application.Current.Shutdown();
 
         menu.Items.Add(settingsItem);
@@ -504,7 +505,7 @@ public sealed class AppHost : IDisposable
 
         _trayIcon = new TaskbarIcon
         {
-            ToolTipText = "TaskbarFold",
+            ToolTipText = Text.AppName,
             ContextMenu = menu,
             IconSource = new BitmapImage(
                 new Uri("pack://application:,,,/TaskbarFold;component/Assets/TaskbarFold.ico", UriKind.Absolute)),
@@ -531,12 +532,8 @@ public sealed class AppHost : IDisposable
         }
 
         var answer = MessageBox.Show(
-            "Group icons have been rebuilt.\n\n" +
-            "Windows keeps the picture of a button that is already pinned to the taskbar " +
-            "in its own cache and will not reload it on its own. Restarting Explorer " +
-            "applies the new icons immediately; it closes any open Explorer windows.\n\n" +
-            "Restart Explorer now?",
-            "TaskbarFold",
+            Text.RefreshIconsPrompt,
+            Text.AppName,
             MessageBoxButton.YesNo,
             MessageBoxImage.Question);
 
@@ -547,7 +544,7 @@ public sealed class AppHost : IDisposable
 
         if (!ExplorerRefresh.RestartShell())
         {
-            ShowTrayMessage("TaskbarFold", "Explorer could not be restarted. Signing out and back in also works.");
+            ShowTrayMessage(Text.AppName, Text.ExplorerRestartFailed);
         }
     }
 
@@ -638,10 +635,7 @@ public sealed class AppHost : IDisposable
 
         _pendingUpdateUrl = status.ReleaseUrl;
 
-        var detail = string.IsNullOrWhiteSpace(status.Notes) ? string.Empty : $" {status.Notes}";
-        var action = status.ReleaseUrl is null ? string.Empty : " Click to open the download page.";
-
-        ShowTrayMessage("TaskbarFold", $"Version {version} is available.{detail}{action}");
+        ShowTrayMessage(Text.AppName, Text.UpdateNotification(version, status.Notes, clickable: status.ReleaseUrl is not null));
         Log.Info($"Update available: {version} ({status.ReleaseUrl ?? "no link"})");
     }
 

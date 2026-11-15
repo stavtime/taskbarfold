@@ -6,6 +6,7 @@ using Microsoft.Win32;
 using TaskbarFold.App.Services;
 using TaskbarFold.App.ViewModels;
 using TaskbarFold.Core.Interop;
+using TaskbarFold.Core.Localization;
 
 namespace TaskbarFold.App.Views;
 
@@ -20,18 +21,40 @@ public partial class SettingsWindow : Window
     {
         _viewModel = viewModel ?? throw new ArgumentNullException(nameof(viewModel));
 
+        // Formats numbers such as the opacity percentage the way the user's Windows does.
+        Language = System.Windows.Markup.XmlLanguage.GetLanguage(
+            System.Globalization.CultureInfo.CurrentCulture.IetfLanguageTag);
+
         InitializeComponent();
         DataContext = _viewModel;
 
+        SourceInitialized += (_, _) =>
+        {
+            // Mica on Windows 11, where the layout is designed to sit on it; elsewhere the
+            // palette's solid window colour stays.
+            if (SystemBackdrop.TryApplyMica(this, IsDark))
+            {
+                Background = System.Windows.Media.Brushes.Transparent;
+            }
+            else
+            {
+                SystemBackdrop.SetDarkMode(this, IsDark);
+            }
+        };
+
         Loaded += async (_, _) =>
         {
-            SystemBackdrop.SetDarkMode(this, ThemeService.IsSystemDark());
-
             // Enumerating installed applications takes a moment; start it as soon as the
             // window is up rather than making the user wait after they click Add.
             await _viewModel.LoadInstalledAppsCommand.ExecuteAsync(null).ConfigureAwait(true);
         };
     }
+
+    /// <summary>Whether the window is shown in the dark palette. Set before it is first shown.</summary>
+    public bool IsDark { get; set; } = true;
+
+    /// <summary>Clicking a group, even the selected one, brings the editor back from preferences.</summary>
+    private void OnGroupListMouseDown(object sender, MouseButtonEventArgs e) => _viewModel.IsPreferencesOpen = false;
 
     // -- Group icon ---------------------------------------------------------------------
 
@@ -44,15 +67,15 @@ public partial class SettingsWindow : Window
 
         var dialog = new OpenFileDialog
         {
-            Title = "Choose a group icon",
-            Filter = "Images|*.png;*.jpg;*.jpeg;*.bmp;*.ico|All files|*.*",
+            Title = Text.ChooseIconTitle,
+            Filter = Text.ImageFilter,
             CheckFileExists = true,
         };
 
         if (dialog.ShowDialog(this) == true)
         {
             _viewModel.SelectedGroup.IconPath = dialog.FileName;
-            _viewModel.StatusMessage = "Icon updated. Re-pin the group if it is already on the taskbar.";
+            _viewModel.StatusMessage = Text.IconUpdated;
         }
     }
 
@@ -79,7 +102,7 @@ public partial class SettingsWindow : Window
         // and the click would look like it did nothing.
         _viewModel.SelectedGroup.IconPath = null;
         _viewModel.SelectedGroup.Emoji = emoji;
-        _viewModel.StatusMessage = "Icon updated. Re-pin the group if it is already on the taskbar.";
+        _viewModel.StatusMessage = Text.IconUpdated;
     }
 
     private void OnColorPicked(object sender, RoutedEventArgs e)
@@ -107,12 +130,12 @@ public partial class SettingsWindow : Window
 
         if (gesture is null)
         {
-            _viewModel.StatusMessage = "A hotkey needs at least one of Ctrl, Alt, Shift or Win.";
+            _viewModel.StatusMessage = Text.HotkeyNeedsModifier;
             return;
         }
 
         _viewModel.SelectedGroup.Hotkey = gesture;
-        _viewModel.StatusMessage = $"Hotkey set to {gesture}.";
+        _viewModel.StatusMessage = Text.HotkeySet(gesture);
     }
 
     private void OnClearHotkey(object sender, RoutedEventArgs e)
@@ -129,8 +152,8 @@ public partial class SettingsWindow : Window
     {
         var dialog = new OpenFileDialog
         {
-            Title = "Add shortcuts",
-            Filter = "Programs and shortcuts|*.exe;*.lnk;*.url;*.bat;*.cmd|All files|*.*",
+            Title = Text.AddShortcutsTitle,
+            Filter = Text.ProgramsFilter,
             Multiselect = true,
             CheckFileExists = true,
         };

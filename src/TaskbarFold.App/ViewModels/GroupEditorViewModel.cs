@@ -7,6 +7,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using TaskbarFold.Core.Interop;
 using TaskbarFold.Core.Models;
 using TaskbarFold.Core.Services;
+using TaskbarFold.Core.Localization;
 
 namespace TaskbarFold.App.ViewModels;
 
@@ -241,14 +242,9 @@ public sealed partial class GroupEditorViewModel : ObservableObject
         }
     }
 
-    public string HotkeyDisplay => string.IsNullOrWhiteSpace(Hotkey) ? "Not set" : Hotkey;
+    public string HotkeyDisplay => string.IsNullOrWhiteSpace(Hotkey) ? Text.HotkeyNotSet : Hotkey;
 
-    public string Summary => Shortcuts.Count switch
-    {
-        0 => "No shortcuts yet",
-        1 => "1 shortcut",
-        _ => $"{Shortcuts.Count} shortcuts",
-    };
+    public string Summary => Shortcuts.Count == 0 ? Text.NoShortcutsYet : Text.ShortcutCount(Shortcuts.Count);
 
     public Brush BackgroundBrush
     {

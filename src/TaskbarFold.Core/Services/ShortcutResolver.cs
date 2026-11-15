@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using TaskbarFold.Core.Models;
+using TaskbarFold.Core.Localization;
 
 namespace TaskbarFold.Core.Services;
 
@@ -76,7 +77,7 @@ public sealed class ShortcutResolver
         if (string.IsNullOrWhiteSpace(shortcut.Target))
         {
             return new ShortcutResolution(
-                ShortcutState.Invalid, null, "The shortcut has no target and no application ID.");
+                ShortcutState.Invalid, null, Text.ShortcutHasNoTarget);
         }
 
         if (_fs.FileExists(shortcut.Target) || _fs.DirectoryExists(shortcut.Target))
@@ -85,7 +86,7 @@ public sealed class ShortcutResolver
         }
 
         return new ShortcutResolution(
-            ShortcutState.Missing, null, $"{shortcut.Target} no longer exists.");
+            ShortcutState.Missing, null, Text.NoLongerExists(shortcut.Target));
     }
 
     /// <summary>
@@ -117,7 +118,7 @@ public sealed class ShortcutResolver
 
         _recentMisses.TryRemove(MissKey(shortcut), out _);
         return new ShortcutResolution(
-            ShortcutState.Relocated, relocated, $"Moved to {relocated}.");
+            ShortcutState.Relocated, relocated, Text.MovedTo(relocated));
     }
 
     /// <summary>True while a recent fruitless search makes another one pointless.</summary>

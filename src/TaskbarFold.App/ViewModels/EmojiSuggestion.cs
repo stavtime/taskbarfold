@@ -3,7 +3,7 @@ using System.Windows.Media;
 namespace TaskbarFold.App.ViewModels;
 
 /// <param name="Emoji">The character sequence itself.</param>
-/// <param name="Name">Tooltip text.</param>
+/// <param name="Name">Tooltip text, already in the interface language.</param>
 /// <param name="Image">
 /// Pre-rendered picture. WPF cannot draw colour emoji, so the picker shows bitmaps
 /// produced by the same Direct2D path that writes the icon.

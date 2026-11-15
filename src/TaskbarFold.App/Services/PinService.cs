@@ -3,6 +3,7 @@ using System.IO;
 using TaskbarFold.Core.Interop;
 using TaskbarFold.Core.Models;
 using TaskbarFold.Core.Services;
+using TaskbarFold.Core.Localization;
 
 namespace TaskbarFold.App.Services;
 
@@ -43,7 +44,7 @@ public sealed class PinService
         var executable = Environment.ProcessPath;
         if (string.IsNullOrEmpty(executable))
         {
-            return new PinPreparation(false, null, "TaskbarFold could not determine its own location.");
+            return new PinPreparation(false, null, Text.PinOwnLocationUnknown);
         }
 
         try
@@ -73,12 +74,12 @@ public sealed class PinService
             return new PinPreparation(
                 true,
                 linkPath,
-                "Drag the highlighted shortcut onto the taskbar, or right-click it and choose “Pin to taskbar”.");
+                Text.PinReady);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Runtime.InteropServices.COMException)
         {
             Log.Error($"Could not prepare the pin shortcut for '{group.Name}'", ex);
-            return new PinPreparation(false, null, "The shortcut file could not be created.");
+            return new PinPreparation(false, null, Text.PinLinkFailed);
         }
     }
 

@@ -6,6 +6,7 @@ using TaskbarFold.App.Services;
 using TaskbarFold.Core.Interop;
 using TaskbarFold.Core.Models;
 using TaskbarFold.Core.Services;
+using TaskbarFold.Core.Localization;
 
 namespace TaskbarFold.App.ViewModels;
 
@@ -24,7 +25,13 @@ public sealed partial class SettingsViewModel : ObservableObject
     private bool _suspendSave;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowGroupEditor), nameof(ShowEmptyState))]
     private GroupEditorViewModel? _selectedGroup;
+
+    /// <summary>Whether the content area shows application preferences instead of a group.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowGroupEditor), nameof(ShowEmptyState))]
+    private bool _isPreferencesOpen;
 
     [ObservableProperty]
     private ShortcutItemViewModel? _selectedShortcut;
@@ -65,6 +72,18 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     public ObservableCollection<GroupEditorViewModel> Groups { get; } = [];
 
+    public bool ShowGroupEditor => SelectedGroup is not null && !IsPreferencesOpen;
+
+    public bool ShowEmptyState => SelectedGroup is null && !IsPreferencesOpen;
+
+    [RelayCommand]
+    private void OpenPreferences() => IsPreferencesOpen = true;
+
+    [RelayCommand]
+    private void DismissStatus() => StatusMessage = null;
+
+    partial void OnSelectedGroupChanged(GroupEditorViewModel? value) => IsPreferencesOpen = false;
+
     /// <summary>Installed applications offered by the picker, filtered by the search box.</summary>
     public ObservableCollection<InstalledApp> AvailableApps { get; } = [];
 
@@ -94,7 +113,7 @@ public sealed partial class SettingsViewModel : ObservableObject
                     continue;
                 }
 
-                EmojiSuggestions.Add(new EmojiSuggestion(emoji, name, CreateImage(png)));
+                EmojiSuggestions.Add(new EmojiSuggestion(emoji, Text.EmojiName(name), CreateImage(png)));
             }
         }
         catch (Exception ex) when (ex is InvalidOperationException or System.Runtime.InteropServices.COMException)
@@ -239,7 +258,7 @@ public sealed partial class SettingsViewModel : ObservableObject
 
             if (!_autoStart.SetEnabled(value))
             {
-                StatusMessage = "Windows refused to change the startup entry.";
+                StatusMessage = Text.StartupEntryRefused;
                 return;
             }
 
@@ -256,7 +275,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     {
         var group = new Group
         {
-            Name = $"Group {Groups.Count + 1}",
+            Name = Text.GroupName(Groups.Count + 1),
             Background = GroupIconRenderer.SuggestedColors[Groups.Count % GroupIconRenderer.SuggestedColors.Length],
         };
 
@@ -264,6 +283,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         var editor = CreateEditor(group);
         Groups.Add(editor);
         SelectedGroup = editor;
+        IsPreferencesOpen = false;
         Save();
     }
 
@@ -330,7 +350,7 @@ public sealed partial class SettingsViewModel : ObservableObject
 
         if (SelectedGroup is null)
         {
-            StatusMessage = "Select a group first.";
+            StatusMessage = Text.SelectGroupFirst;
             return;
         }
 
@@ -348,7 +368,7 @@ public sealed partial class SettingsViewModel : ObservableObject
 
         if (added > 0)
         {
-            StatusMessage = added == 1 ? "Added 1 shortcut." : $"Added {added} shortcuts.";
+            StatusMessage = Text.AddedShortcuts(added);
             Save();
         }
     }
@@ -359,7 +379,7 @@ public sealed partial class SettingsViewModel : ObservableObject
 
         if (SelectedGroup is null)
         {
-            StatusMessage = "Select a group first.";
+            StatusMessage = Text.SelectGroupFirst;
             return;
         }
 
@@ -371,7 +391,7 @@ public sealed partial class SettingsViewModel : ObservableObject
             AppUserModelId = app.AppUserModelId,
         });
 
-        StatusMessage = $"Added {app.DisplayName}.";
+        StatusMessage = Text.AddedApplication(app.DisplayName);
         Save();
     }
 
@@ -440,7 +460,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         catch (Exception ex) when (ex is InvalidOperationException or System.Runtime.InteropServices.COMException)
         {
             Log.Error("Could not enumerate installed applications", ex);
-            StatusMessage = "The list of installed applications could not be read.";
+            StatusMessage = Text.InstalledAppsFailed;
         }
         finally
         {
@@ -481,7 +501,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty]
     private string? _updateUrl;
 
-    public string CurrentVersionText => $"Version {UpdateChecker.CurrentVersionDisplay}";
+    public string CurrentVersionText => Text.VersionLabel(UpdateChecker.CurrentVersionDisplay);
 
     /// <summary>True when an administrator has taken update checking out of the user's hands.</summary>
     public bool UpdatesManagedByPolicy => UpdatePolicy.IsCheckDisabled;
@@ -496,7 +516,7 @@ public sealed partial class SettingsViewModel : ObservableObject
 
         IsCheckingForUpdates = true;
         UpdateUrl = null;
-        UpdateStatusText = "Checking…";
+        UpdateStatusText = Text.Checking;
 
         try
         {
@@ -505,10 +525,10 @@ public sealed partial class SettingsViewModel : ObservableObject
 
             UpdateStatusText = status.Result switch
             {
-                UpdateResult.Available => $"Version {status.LatestVersion} is available.",
-                UpdateResult.UpToDate => "You have the latest version.",
-                UpdateResult.Disabled => "Updates are managed by your administrator.",
-                _ => "Could not reach the update server.",
+                UpdateResult.Available => Text.UpdateAvailable(status.LatestVersion ?? string.Empty),
+                UpdateResult.UpToDate => Text.UpToDate,
+                UpdateResult.Disabled => Text.UpdatesManagedByAdministrator,
+                _ => Text.UpdateServerUnreachable,
             };
 
             if (status.IsAvailable)
@@ -601,7 +621,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             Log.Error("Could not save the configuration", ex);
-            StatusMessage = "Settings could not be saved. Check that %APPDATA% is writable.";
+            StatusMessage = Text.SaveFailed;
         }
     }
 }

@@ -5,6 +5,7 @@ using System.Runtime.InteropServices;
 using TaskbarFold.Core.Interop;
 using TaskbarFold.Core.Models;
 using TaskbarFold.Core.Services;
+using TaskbarFold.Core.Localization;
 
 namespace TaskbarFold.App.Services;
 
@@ -31,7 +32,7 @@ public sealed class Launcher
         var resolution = _resolver.Check(shortcut);
         if (!resolution.CanLaunch)
         {
-            return new LaunchResult(false, resolution.Message ?? "This shortcut cannot be opened.");
+            return new LaunchResult(false, resolution.Message ?? Text.CannotOpenShortcut);
         }
 
         try
@@ -163,16 +164,15 @@ public sealed class Launcher
     /// </summary>
     private static string Describe(Shortcut shortcut, Exception exception)
     {
-        var name = string.IsNullOrWhiteSpace(shortcut.DisplayName) ? "This application" : shortcut.DisplayName;
+        var name = string.IsNullOrWhiteSpace(shortcut.DisplayName) ? Text.ThisApplication : shortcut.DisplayName;
 
         return exception switch
         {
-            Win32Exception { NativeErrorCode: 2 } => $"{name} is no longer installed at that location.",
-            Win32Exception { NativeErrorCode: 5 } => $"Windows refused to start {name}. It may need administrator rights.",
-            Win32Exception { NativeErrorCode: 1155 } =>
-                $"Windows has no application registered to open {name}.",
-            FileNotFoundException => $"{name} is no longer installed at that location.",
-            _ => $"{name} could not be started.",
+            Win32Exception { NativeErrorCode: 2 } => Text.NoLongerInstalled(name),
+            Win32Exception { NativeErrorCode: 5 } => Text.RefusedToStart(name),
+            Win32Exception { NativeErrorCode: 1155 } => Text.NoAssociation(name),
+            FileNotFoundException => Text.NoLongerInstalled(name),
+            _ => Text.CouldNotStart(name),
         };
     }
 

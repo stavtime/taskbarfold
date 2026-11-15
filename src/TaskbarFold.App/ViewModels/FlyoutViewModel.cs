@@ -6,6 +6,7 @@ using CommunityToolkit.Mvvm.Input;
 using TaskbarFold.App.Services;
 using TaskbarFold.Core.Models;
 using TaskbarFold.Core.Services;
+using TaskbarFold.Core.Localization;
 
 namespace TaskbarFold.App.ViewModels;
 
@@ -410,7 +411,7 @@ public sealed partial class FlyoutViewModel : ObservableObject
 
         if (!await RepairAsync(item.Model, ignoreRecentMiss: true))
         {
-            ErrorMessage = $"{item.DisplayName} could not be found anywhere on this PC.";
+            ErrorMessage = Text.NotFoundAnywhere(item.DisplayName);
         }
     }
 

@@ -26,6 +26,14 @@ and the project uses [semantic versioning](https://semver.org/).
 
 ### Changed
 
+- **A new interface in the Windows 11 style.** Settings sit on Mica with a navigation pane,
+  card sections, toggle switches and a separate Preferences page; the group's name is edited
+  in place next to its real tile, and the pin action sits beside it. Every stock control —
+  text boxes, sliders, combo boxes, lists, scroll bars, menus, tooltips and the tray menu —
+  has a Fluent style instead of the Windows 7 look. The flyout shows the group's name, rounder
+  tiles and a search box with an icon.
+- **Russian translation.** The interface follows the Windows display language: Russian when
+  Windows is in Russian, English otherwise. Log messages stay in English.
 - **A click on a pinned group is faster.** The executable is now published with ReadyToRun
   and without single-file compression, which takes the signalling round trip from about
   130 ms to about 70 ms. The executable grows from 63 MB to 156 MB
