@@ -143,15 +143,6 @@ public partial class FlyoutWindow : Window
 
         WindowPositioner.PositionAgainstTaskbar(this, layout, cursorX, cursorY);
 
-        if (_useAcrylic)
-        {
-            SystemBackdrop.TryApplyAcrylic(this, dark: true);
-        }
-        else
-        {
-            SystemBackdrop.ApplyRoundedCorners(this);
-        }
-
         ForceForeground();
         Focus();
         PlayOpenAnimation(layout.Edge);
@@ -225,6 +216,17 @@ public partial class FlyoutWindow : Window
 
         var source = HwndSource.FromHwnd(new WindowInteropHelper(this).Handle);
         source?.AddHook(WndProc);
+
+        // The backdrop and corner attributes belong to the window handle and survive
+        // hiding, so they are set once here rather than on every opening.
+        if (_useAcrylic)
+        {
+            SystemBackdrop.TryApplyAcrylic(this, dark: true);
+        }
+        else
+        {
+            SystemBackdrop.ApplyRoundedCorners(this);
+        }
     }
 
     private nint WndProc(nint hwnd, int msg, nint wParam, nint lParam, ref bool handled)
