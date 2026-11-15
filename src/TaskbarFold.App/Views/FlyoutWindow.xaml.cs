@@ -20,7 +20,7 @@ public partial class FlyoutWindow : Window
     private const int WM_ACTIVATE = 0x0006;
     private const int WA_INACTIVE = 0;
 
-    private static readonly TimeSpan OpenDuration = TimeSpan.FromMilliseconds(120);
+    private static readonly TimeSpan OpenDuration = TimeSpan.FromMilliseconds(90);
 
     private readonly FlyoutViewModel _viewModel;
     private readonly bool _useAcrylic;
@@ -39,6 +39,9 @@ public partial class FlyoutWindow : Window
     private bool _isClosing;
     private DateTime _ignoreDeactivateUntil = DateTime.MinValue;
 
+    /// <summary>Where and how the flyout was last shown, so a failed launch can bring it back.</summary>
+    private (int X, int Y, AppSettings Settings)? _lastShown;
+
     public FlyoutWindow(FlyoutViewModel viewModel)
     {
         _viewModel = viewModel ?? throw new ArgumentNullException(nameof(viewModel));
@@ -52,6 +55,7 @@ public partial class FlyoutWindow : Window
         InitializeComponent();
 
         DataContext = _viewModel;
+        _viewModel.LaunchFailed += OnLaunchFailed;
         Deactivated += OnDeactivated;
         PreviewKeyDown += OnPreviewKeyDown;
         PreviewTextInput += OnPreviewTextInput;
@@ -72,14 +76,50 @@ public partial class FlyoutWindow : Window
             return;
         }
 
+        ShowOffScreen();
+    }
+
+    /// <summary>
+    /// Builds the tiles, icons included, while nobody is waiting, so that even the first
+    /// opening of the session only has to position the window.
+    /// </summary>
+    public void PrewarmContent(Group group, AppSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(group);
+        ArgumentNullException.ThrowIfNull(settings);
+
+        if (IsVisible)
+        {
+            return;
+        }
+
+        _viewModel.Load(group, settings);
+        ShowOffScreen();
+    }
+
+    private void ShowOffScreen()
+    {
         // Off-screen rather than merely hidden: Show() is what forces WPF to build the
-        // visual tree, and a window at these coordinates is on no monitor.
+        // visual tree, and a window at these coordinates is on no monitor. Not activated,
+        // or warming up would take the focus from whatever the user is doing.
+        var activate = ShowActivated;
+        ShowActivated = false;
         Left = -32000;
         Top = -32000;
         Opacity = 0;
         Show();
+        UpdateLayout();
         Hide();
         Opacity = 1;
+        ShowActivated = activate;
+    }
+
+    private void OnLaunchFailed(object? sender, EventArgs e)
+    {
+        if (_lastShown is { } shown)
+        {
+            ShowAt(shown.X, shown.Y, _viewModel.Group, shown.Settings);
+        }
     }
 
     /// <summary>Shows the flyout against the taskbar of the monitor holding the cursor.</summary>
@@ -87,6 +127,7 @@ public partial class FlyoutWindow : Window
     {
         _isClosing = false;
         _ignoreDeactivateUntil = DateTime.UtcNow.Add(ActivationSettleTime);
+        _lastShown = (cursorX, cursorY, settings);
         _viewModel.Load(group, settings);
 
         SearchBox.Text = string.Empty;

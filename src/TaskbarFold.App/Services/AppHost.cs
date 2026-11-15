@@ -70,9 +70,11 @@ public sealed class AppHost : IDisposable
 
     public void Start(bool showSettings)
     {
-        LoadConfiguration(initial: true);
+        var startup = System.Diagnostics.Stopwatch.StartNew();
 
-        _theme.Apply(_document.Settings.Theme);
+        LoadConfiguration(initial: true);
+        var configured = startup.ElapsedMilliseconds;
+
         _theme.EffectiveThemeChanged += (_, dark) =>
         {
             if (_settingsWindow is not null)
@@ -100,8 +102,8 @@ public sealed class AppHost : IDisposable
         _pipeServer = new PipeServer(HandleMessage);
         _pipeServer.Faulted += (_, ex) => Log.Error("The request listener hit an error", ex);
         _pipeServer.Start();
+        var listening = startup.ElapsedMilliseconds;
 
-        CreateTrayIcon();
         RegisterHotkeys();
 
         if (showSettings)
@@ -109,8 +111,21 @@ public sealed class AppHost : IDisposable
             ShowSettings();
         }
 
+        // A click on a pinned button may already be waiting on the pipe. Requests are
+        // handled at Send priority, ahead of this, so the tray icon - the slowest part of
+        // start-up after the windows themselves - does not hold up the first flyout.
+        Application.Current.Dispatcher.BeginInvoke(
+            System.Windows.Threading.DispatcherPriority.Background,
+            () =>
+            {
+                CreateTrayIcon();
+                Log.Info($"Started: configuration and windows {configured} ms, listening at {listening} ms, " +
+                         $"tray at {startup.ElapsedMilliseconds} ms.");
+            });
+
         // Rendering every icon takes a moment on a cold cache. Doing it now, in the
-        // background, means the first flyout of the session is as fast as the rest.
+        // background, and then building the tiles means the first flyout of the session is
+        // as fast as the rest.
         var groups = _document.Groups.ToList();
         Task.Run(() =>
         {
@@ -122,11 +137,25 @@ public sealed class AppHost : IDisposable
             {
                 Log.Warn($"Icon cache warm-up stopped early: {ex.Message}");
             }
-        });
+        }).ContinueWith(
+            _ => Application.Current?.Dispatcher.BeginInvoke(
+                System.Windows.Threading.DispatcherPriority.ApplicationIdle, PrewarmTiles),
+            TaskScheduler.Default);
 
         RepairPinnedIcons();
 
         ScheduleUpdateCheck();
+    }
+
+    private void PrewarmTiles()
+    {
+        foreach (var group in _document.Groups)
+        {
+            if (_flyouts.TryGetValue(group.Id, out var window))
+            {
+                window.PrewarmContent(group, _document.Settings);
+            }
+        }
     }
 
     // -- Configuration -------------------------------------------------------------------
@@ -161,6 +190,10 @@ public sealed class AppHost : IDisposable
             _document.Settings.RunAtStartup = _autoStart.IsEnabled;
         }
 
+        // Before the windows exist, so they are built once in the right palette instead of
+        // being built in the default one and then restyled.
+        _theme.Apply(_document.Settings.Theme);
+
         // Record how each group currently looks, so the next edit is compared against the
         // configuration as loaded rather than against nothing — otherwise the first
         // unrelated change, such as switching theme, would rewrite every icon.
@@ -175,7 +208,6 @@ public sealed class AppHost : IDisposable
 
         if (!initial)
         {
-            _theme.Apply(_document.Settings.Theme);
             _settingsViewModel?.Reload(_document);
         }
     }

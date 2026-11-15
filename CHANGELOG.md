@@ -30,6 +30,17 @@ and the project uses [semantic versioning](https://semver.org/).
   and without single-file compression, which takes the signalling round trip from about
   130 ms to about 70 ms. The executable grows from 63 MB to 156 MB
   on disk; the portable zip barely changes, from 58 MB to 63 MB.
+- **Opening a group is faster still.** Tiles and their decoded icons are kept between
+  openings while the group is unchanged, instead of being rebuilt every time; this takes an
+  eight-icon group from about 23 ms to about 7 ms and removes the periodic 30–40 ms stalls
+  from garbage collection. The tiles are also built in the background after start-up, so the
+  first opening of the session is as fast as the rest.
+- The flyout now hides before the application starts rather than after, and hands the right
+  to take the foreground to the new process, so it no longer lingers while the shell launches
+  it. A failed launch brings the flyout back with the explanation.
+- The open animation is 90 ms instead of 120 ms.
+- The tray icon is created after the request listener is up, so a click that started the
+  resident is answered sooner. Start-up timings are written to the log.
 
 - **Update notifications that lead somewhere.** The tray notification is now clickable and
   opens the download page, and settings shows the running version, a **Check now** button

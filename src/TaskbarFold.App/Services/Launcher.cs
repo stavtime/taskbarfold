@@ -40,6 +40,12 @@ public sealed class Launcher
                 ? BuildPackagedStart(shortcut)
                 : BuildDesktopStart(shortcut, resolution.ResolvedTarget!, forceAsAdmin);
 
+            // The flyout is hidden before this runs, so the resident may no longer be the
+            // foreground process, and Windows only lets a new process take the foreground
+            // when its launcher could. Hand the right on while it is still ours, or the
+            // application opens behind whatever was underneath.
+            AllowSetForegroundWindow(ASFW_ANY);
+
             using var process = Process.Start(startInfo);
             return LaunchResult.Ok;
         }
@@ -169,6 +175,12 @@ public sealed class Launcher
             _ => $"{name} could not be started.",
         };
     }
+
+    private const uint ASFW_ANY = unchecked((uint)-1);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool AllowSetForegroundWindow(uint processId);
 
     private const uint SEE_MASK_INVOKEIDLIST = 0x0000000C;
     private const int SW_SHOW = 5;

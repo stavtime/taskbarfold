@@ -21,6 +21,17 @@ public sealed partial class FlyoutViewModel : ObservableObject
     /// <summary>Searches for moved applications still under way, by shortcut id.</summary>
     private readonly Dictionary<Guid, Task<bool>> _repairs = [];
 
+    /// <summary>
+    /// How long built tiles are reused. Past this they are rebuilt once, which is how an
+    /// application update that changed its icon eventually shows up.
+    /// </summary>
+    private static readonly TimeSpan TileReuseLimit = TimeSpan.FromMinutes(5);
+
+    /// <summary>What the current tiles were built from; see <see cref="TileKey"/>.</summary>
+    private string? _tilesBuiltFrom;
+
+    private long _tilesBuiltAt;
+
     [ObservableProperty]
     private string _title = string.Empty;
 
@@ -75,11 +86,21 @@ public sealed partial class FlyoutViewModel : ObservableObject
     /// <summary>Whether typing a letter opens the filter box.</summary>
     public bool TypeToSearch { get; set; } = true;
 
-    /// <summary>Rebuilds the tile list from the model. Cheap enough to run on every show.</summary>
+    /// <summary>Raised when a launch failed after the flyout had already been dismissed for it.</summary>
+    public event EventHandler? LaunchFailed;
+
+    /// <summary>
+    /// Prepares the tiles for showing. When the group has not changed since the last time,
+    /// the existing tiles and their decoded icons are kept: rebuilding them on every opening
+    /// cost most of the time between the click and the flyout.
+    /// </summary>
     public void Load(Group group, AppSettings settings)
     {
         ArgumentNullException.ThrowIfNull(group);
         ArgumentNullException.ThrowIfNull(settings);
+
+        var sameShortcuts = ReferenceEquals(group, Group) &&
+                            AllItems.Select(i => i.Model).SequenceEqual(group.Shortcuts);
 
         Group = group;
         Title = group.Name;
@@ -92,15 +113,32 @@ public sealed partial class FlyoutViewModel : ObservableObject
         ErrorMessage = null;
         SearchText = string.Empty;
 
-        AllItems.Clear();
+        var key = TileKey(group);
+        var reusable = sameShortcuts &&
+                       key == _tilesBuiltFrom &&
+                       Environment.TickCount64 - _tilesBuiltAt < TileReuseLimit.TotalMilliseconds;
 
-        for (var i = 0; i < group.Shortcuts.Count; i++)
+        if (!reusable)
         {
-            var item = new ShortcutItemViewModel(group.Shortcuts[i]) { Ordinal = i + 1 };
-            item.LoadIcon(_iconCache.GetOrCreate(group.Id, item.Model));
+            AllItems.Clear();
+
+            foreach (var shortcut in group.Shortcuts)
+            {
+                var item = new ShortcutItemViewModel(shortcut);
+                item.LoadIcon(_iconCache.GetOrCreate(group.Id, shortcut));
+                AllItems.Add(item);
+            }
+
+            _tilesBuiltFrom = key;
+            _tilesBuiltAt = Environment.TickCount64;
+        }
+
+        // Whether a target still exists can change between openings without the group
+        // changing, so this part is redone every time. It is a file check per tile.
+        foreach (var item in AllItems)
+        {
             var resolution = _resolver.Check(item.Model);
             item.ApplyResolution(resolution);
-            AllItems.Add(item);
 
             if (resolution.State == ShortcutState.Missing && !_resolver.RecentlyMissed(item.Model))
             {
@@ -110,6 +148,11 @@ public sealed partial class FlyoutViewModel : ObservableObject
 
         ApplyFilter();
     }
+
+    /// <summary>Everything about the shortcuts that a tile displays or launches.</summary>
+    private static string TileKey(Group group) => string.Join(
+        '\u001f',
+        group.Shortcuts.Select(s => $"{s.Id}|{s.DisplayName}|{s.Target}|{s.AppUserModelId}|{s.IconPath}"));
 
     /// <summary>
     /// Looks for a moved application off the UI thread and, when it turns up, records the
@@ -200,7 +243,7 @@ public sealed partial class FlyoutViewModel : ObservableObject
 
     private void ApplyFilter()
     {
-        VisibleItems.Clear();
+        var visible = new List<ShortcutItemViewModel>(AllItems.Count);
 
         var ordinal = 1;
         foreach (var item in AllItems)
@@ -215,7 +258,18 @@ public sealed partial class FlyoutViewModel : ObservableObject
             // launches the second tile the user can actually see.
             item.Ordinal = ordinal++;
             item.IsSelected = false;
-            VisibleItems.Add(item);
+            visible.Add(item);
+        }
+
+        // Clearing and refilling the collection makes the ItemsControl throw away and
+        // recreate every tile's visuals, so leave it alone when nothing would change.
+        if (!VisibleItems.SequenceEqual(visible))
+        {
+            VisibleItems.Clear();
+            foreach (var item in visible)
+            {
+                VisibleItems.Add(item);
+            }
         }
 
         if (VisibleItems.Count > 0)
@@ -274,19 +328,26 @@ public sealed partial class FlyoutViewModel : ObservableObject
             await repair;
         }
 
+        // Get out of the way first: starting a process through the shell can take a good
+        // fraction of a second, and the flyout lingering on screen for it reads as lag.
+        var closeFirst = CloseOnLaunch;
+        if (closeFirst)
+        {
+            _requestClose();
+        }
+
         var result = _launcher.Launch(item.Model, forceAsAdmin);
 
         if (!result.Success)
         {
-            // Stay open and explain, rather than vanishing and leaving the user guessing.
+            // Come back and explain, rather than vanishing and leaving the user guessing.
+            if (closeFirst)
+            {
+                LaunchFailed?.Invoke(this, EventArgs.Empty);
+            }
+
             ErrorMessage = result.Message;
             item.ApplyResolution(_resolver.Check(item.Model));
-            return;
-        }
-
-        if (CloseOnLaunch)
-        {
-            _requestClose();
         }
     }
 
