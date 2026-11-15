@@ -7,6 +7,11 @@ namespace TaskbarFold.Core.Interop;
 // through either comes out as a black silhouette; Direct2D's DrawText with
 // D2D1_DRAW_TEXT_OPTIONS_ENABLE_COLOR_FONT is the supported way to get the real thing.
 //
+// Methods that return void in the native API are marked [PreserveSig]. Without it the
+// marshaller treats whatever happens to be left in the return register as an HRESULT
+// and throws when it looks like a failure. BeginDraw did exactly that, intermittently,
+// so colour emoji rendered on some runs and silently fell back to a letter on others.
+//
 // Methods these interfaces do not use are declared as empty slots. A ComImport interface
 // is bound by vtable position, so every preceding method must occupy its slot, but its
 // signature is irrelevant as long as it is never invoked.
@@ -189,6 +194,7 @@ internal interface ID2D1RenderTarget
     void Slot22_FillOpacityMask();
     void Slot23_DrawBitmap();
 
+    [PreserveSig]
     void DrawText(
         [MarshalAs(UnmanagedType.LPWStr)] string text,
         uint textLength,
@@ -218,8 +224,10 @@ internal interface ID2D1RenderTarget
     void Slot42_PushAxisAlignedClip();
     void Slot43_PopAxisAlignedClip();
 
+    [PreserveSig]
     void Clear(in D2D1_COLOR_F color);
 
+    [PreserveSig]
     void BeginDraw();
 
     [PreserveSig]

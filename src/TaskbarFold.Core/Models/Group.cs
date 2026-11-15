@@ -1,3 +1,6 @@
+using System.Globalization;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json.Serialization;
 
 namespace TaskbarFold.Core.Models;
@@ -76,6 +79,43 @@ public static class GroupIdentity
 
     public static string AppUserModelIdFor(Guid groupId) =>
         AppUserModelIdPrefix + groupId.ToString("N");
+
+    /// <summary>
+    /// Bumped whenever <see cref="Interop.GroupIconRenderer"/> draws tiles differently, so
+    /// that pinned groups pick up the new look once instead of keeping the old file.
+    /// </summary>
+    public const int IconRendererVersion = 2;
+
+    /// <summary>
+    /// File name of the group's generated .ico, derived from what the group looks like
+    /// rather than from the rendered bytes.
+    ///
+    /// The name has to change when the appearance changes, because Explorer caches a
+    /// pinned button's picture by path. It must not change otherwise: deriving it from the
+    /// pixels meant any difference in rendering between two runs produced a new file,
+    /// deleted the old one and left the taskbar button pointing at nothing.
+    /// </summary>
+    /// <param name="group">The group.</param>
+    /// <param name="imageStamp">
+    /// Identifies the version of a custom image file, such as its timestamp and size, so
+    /// editing the image in place still produces a new icon.
+    /// </param>
+    public static string IconFileNameFor(Group group, string? imageStamp = null)
+    {
+        ArgumentNullException.ThrowIfNull(group);
+
+        var appearance = string.Join(
+            '\u001f',
+            IconRendererVersion.ToString(CultureInfo.InvariantCulture),
+            group.Name,
+            group.Background,
+            group.Emoji ?? string.Empty,
+            group.IconPath ?? string.Empty,
+            imageStamp ?? string.Empty);
+
+        var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(appearance)))[..8].ToLowerInvariant();
+        return $"{group.Id:N}-{hash}.ico";
+    }
 
     /// <summary>File name (without directory) of the .lnk that gets pinned to the taskbar.</summary>
     public static string LinkFileNameFor(Group group)

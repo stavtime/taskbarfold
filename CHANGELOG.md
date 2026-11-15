@@ -46,6 +46,14 @@ and the project uses [semantic versioning](https://semver.org/).
 
 ### Fixed
 
+- **Group icons on the taskbar kept reverting.** Colour emoji were drawn on some runs and
+  not on others, because the Direct2D interop declared `BeginDraw`, `Clear` and `DrawText`
+  as returning an HRESULT when they return nothing, so leftover data in the return register
+  was read as a failure. When that happened the tile quietly fell back to the group's initial.
+  The icon file was also named after the rendered pixels, so each such flip produced a new
+  file, deleted the old one and left the pinned button pointing at nothing. Rendering is now
+  reliable, the file name follows the group's appearance instead, a failed render keeps the
+  current icon, and the last few superseded icons stay on disk.
 - An application that had moved, typically through an update, was searched for across the
   disk on the UI thread every time its group opened and again when it was launched, and the
   new path was never kept. That added about 240 ms to each opening. The search now runs in

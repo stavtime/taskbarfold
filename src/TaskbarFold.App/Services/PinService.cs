@@ -85,14 +85,19 @@ public sealed class PinService
     /// <summary>Opens Explorer at the shortcut with it already selected.</summary>
     public static void RevealLink(string linkPath) => Launcher.RevealInExplorer(linkPath);
 
+    /// <summary>How many superseded icon files are kept per group.</summary>
+    /// <remarks>
+    /// A pinned button can go on showing a previous file until Explorer restarts, so the
+    /// last few stay on disk instead of turning such a button blank.
+    /// </remarks>
+    private const int PreviousIconsKept = 3;
+
     /// <summary>
     /// Writes the group's icon and returns its path.
     ///
-    /// The file name carries a hash of the contents, e.g. <c>{guid}-1f3a9c0b.ico</c>.
-    /// That is deliberate: Explorer caches taskbar icons by path, and rewriting the same
-    /// path leaves a pinned button showing the old picture no matter what change
-    /// notification is sent. A new path is the only reliable way to retire the cached
-    /// bitmap. Stale versions are deleted once the shortcuts point at the new one.
+    /// The file name is derived from the group's appearance, e.g. <c>{guid}-1f3a9c0b.ico</c>
+    /// (see <see cref="GroupIdentity.IconFileNameFor"/>). Explorer caches taskbar icons by
+    /// path, so a changed appearance needs a new path; an unchanged one keeps its file.
     /// </summary>
     public string EnsureIcon(Group group)
     {
@@ -104,14 +109,12 @@ public sealed class PinService
             return group.IconPath;
         }
 
-        var bytes = BuildIconBytes(group);
-        if (bytes is null)
+        var iconPath = IconPathFor(group);
+        if (!File.Exists(iconPath) && BuildIconBytes(group) is { } bytes)
         {
-            return _paths.IconFileFor(group.Id);
+            WriteIfMissing(iconPath, bytes);
         }
 
-        var iconPath = VersionedIconPath(group.Id, bytes);
-        WriteIfMissing(iconPath, bytes);
         return iconPath;
     }
 
@@ -131,13 +134,7 @@ public sealed class PinService
             return false;
         }
 
-        var bytes = BuildIconBytes(group);
-        if (bytes is null)
-        {
-            return false;
-        }
-
-        var iconPath = VersionedIconPath(group.Id, bytes);
+        var iconPath = IconPathFor(group);
         var links = FindLinksFor(group).ToList();
 
         // Nothing to do when the icon already exists under this name and every shortcut
@@ -147,7 +144,17 @@ public sealed class PinService
             return false;
         }
 
-        WriteIfMissing(iconPath, bytes);
+        if (!File.Exists(iconPath))
+        {
+            // Rendering can fail. Then the shortcuts keep the icon they have, rather than
+            // being pointed at a file that does not exist.
+            if (BuildIconBytes(group) is not { } bytes)
+            {
+                return false;
+            }
+
+            WriteIfMissing(iconPath, bytes);
+        }
 
         foreach (var link in links)
         {
@@ -180,11 +187,17 @@ public sealed class PinService
         }
     }
 
-    /// <summary>Icon path for a given payload: the group id plus a short content hash.</summary>
-    private string VersionedIconPath(Guid groupId, byte[] bytes)
+    private string IconPathFor(Group group)
     {
-        var hash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes))[..8].ToLowerInvariant();
-        return Path.Combine(_paths.IconsRoot, $"{groupId:N}-{hash}.ico");
+        string? imageStamp = null;
+        if (!string.IsNullOrWhiteSpace(group.IconPath) && File.Exists(group.IconPath))
+        {
+            var info = new FileInfo(group.IconPath);
+            imageStamp = string.Create(
+                System.Globalization.CultureInfo.InvariantCulture, $"{info.LastWriteTimeUtc.Ticks}|{info.Length}");
+        }
+
+        return Path.Combine(_paths.IconsRoot, GroupIdentity.IconFileNameFor(group, imageStamp));
     }
 
     private static bool PointsAt(string linkPath, string iconPath)
@@ -206,17 +219,19 @@ public sealed class PinService
         }
     }
 
-    /// <summary>Removes superseded icon files for a group, keeping only the current one.</summary>
+    /// <summary>Removes superseded icon files for a group beyond the few most recent.</summary>
     private void PruneOldIcons(Guid groupId, string keepPath)
     {
         try
         {
-            foreach (var stale in Directory.EnumerateFiles(_paths.IconsRoot, $"{groupId:N}*.ico"))
+            var stale = Directory.EnumerateFiles(_paths.IconsRoot, $"{groupId:N}*.ico")
+                .Where(path => !string.Equals(path, keepPath, StringComparison.OrdinalIgnoreCase))
+                .OrderByDescending(File.GetLastWriteTimeUtc)
+                .Skip(PreviousIconsKept);
+
+            foreach (var path in stale)
             {
-                if (!string.Equals(stale, keepPath, StringComparison.OrdinalIgnoreCase))
-                {
-                    File.Delete(stale);
-                }
+                File.Delete(path);
             }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -252,6 +267,16 @@ public sealed class PinService
 
     private byte[]? BuildIconBytes(Group group)
     {
+        // Without colour emoji support the renderer would quietly draw the group's initial
+        // instead. Writing that would replace the icon the user chose with a letter.
+        if (string.IsNullOrWhiteSpace(group.IconPath) &&
+            EmojiRenderer.LooksLikeEmoji(EmojiRenderer.FirstEmoji(group.Emoji)) &&
+            !EmojiRenderer.IsSupported)
+        {
+            Log.Warn($"Colour emoji cannot be drawn right now; keeping the current icon for '{group.Name}'.");
+            return null;
+        }
+
         try
         {
             if (!string.IsNullOrWhiteSpace(group.IconPath) && File.Exists(group.IconPath))
@@ -270,34 +295,6 @@ public sealed class PinService
         {
             Log.Warn($"Could not build the icon for '{group.Name}': {ex.Message}");
             return null;
-        }
-    }
-
-    private static bool WriteIconIfChanged(string iconPath, byte[] bytes)
-    {
-        try
-        {
-            // Skip identical content: rewriting churns the shell icon cache for nothing.
-            if (File.Exists(iconPath) && File.ReadAllBytes(iconPath).AsSpan().SequenceEqual(bytes))
-            {
-                return false;
-            }
-
-            var directory = Path.GetDirectoryName(iconPath);
-            if (!string.IsNullOrEmpty(directory))
-            {
-                Directory.CreateDirectory(directory);
-            }
-
-            var temp = iconPath + ".tmp";
-            File.WriteAllBytes(temp, bytes);
-            File.Move(temp, iconPath, overwrite: true);
-            return true;
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            Log.Warn($"Could not write '{iconPath}': {ex.Message}");
-            return false;
         }
     }
 
