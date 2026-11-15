@@ -17,7 +17,7 @@
 <meta property="og:title" content="TaskbarFold: folders for the Windows taskbar">
 <meta property="og:description" content="Free and open source. Four groups on the taskbar instead of thirty icons.">
 <meta property="og:url" content="https://taskbarfold.duckapps.ru/en/">
-<meta property="og:image" content="https://taskbarfold.duckapps.ru/screenshots/flyout.png">
+<meta property="og:image" content="https://taskbarfold.duckapps.ru/screenshots/flyout-en.png">
 <meta name="twitter:card" content="summary_large_image">
 
 <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
@@ -87,9 +87,9 @@
       </div>
 
       <figure class="hero__shot shot">
-        <img src="../screenshots/flyout.png" width="422" height="244"
+        <img src="../screenshots/flyout-en.png" width="506" height="343"
              alt="The TaskbarFold flyout showing a grid of application icons"
-             data-slot="screenshots/flyout.png" data-size="1280 x 720">
+             data-slot="screenshots/flyout-en.png" data-size="1280 x 720">
       </figure>
     </div>
   </section>
@@ -168,7 +168,7 @@
           <div class="swatch" aria-hidden="true"><span></span><span></span></div>
           <h3>Light and dark</h3>
           <p>
-            Follows the Windows setting by default, with an acrylic backdrop where Windows 11 provides one.
+            Follows the Windows setting by default. On Windows 11 the settings window sits on Mica and the flyout on acrylic.
           </p>
         </article>
 
@@ -188,9 +188,9 @@
     <div class="wrap how">
       <div class="how__vis">
         <figure class="shot">
-          <img src="../screenshots/settings.png" width="1000" height="680"
+          <img src="../screenshots/settings-en.png" width="1166" height="933"
                alt="The TaskbarFold settings window"
-               data-slot="screenshots/settings.png" data-size="1280 x 860">
+               data-slot="screenshots/settings-en.png" data-size="1280 x 860">
         </figure>
       </div>
 
@@ -306,7 +306,14 @@
       <details class="qa">
         <summary><span>Does it work on Windows 10?</span><i class="ph ph-caret-down" aria-hidden="true"></i></summary>
         <p>
-          Yes, from build 1809. The acrylic backdrop is a Windows 11 feature; on Windows 10 the panel uses a solid colour with opacity instead.
+          Yes, from build 1809. Mica and the acrylic backdrop are Windows 11 features; on Windows 10 the panel uses a solid colour with opacity instead.
+        </p>
+      </details>
+
+      <details class="qa">
+        <summary><span>Which languages does it speak?</span><i class="ph ph-caret-down" aria-hidden="true"></i></summary>
+        <p>
+          English and Russian. It follows the Windows display language: Russian on a Russian Windows, English everywhere else.
         </p>
       </details>
 
@@ -320,7 +327,7 @@
       <details class="qa">
         <summary><span>Does it collect any data?</span><i class="ph ph-caret-down" aria-hidden="true"></i></summary>
         <p>
-          No. The only network request is an update check against GitHub releases, made at most once a day and never on the UI path.
+          No. The only network request is an update check that reads a small file from this site, made at most once a day and never on the UI path. It can be turned off in Preferences.
         </p>
       </details>
     </div>

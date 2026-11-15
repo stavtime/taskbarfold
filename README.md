@@ -4,9 +4,10 @@ Taskbar mini-folders for Windows 10 and 11. Click a pinned group, get a compact 
 of application icons — like folders on a phone. Click an icon, the application starts and
 the flyout closes.
 
-Four groups on the taskbar instead of thirty icons.
+Four groups on the taskbar instead of thirty icons. The interface is in English and Russian,
+following the Windows display language.
 
-![The flyout](docs/screenshots/flyout.png)
+![The flyout](docs/screenshots/flyout-en.png)
 
 ## Why
 
@@ -41,12 +42,13 @@ and never asks for administrator rights. The portable build is a single self-con
 ## Use
 
 1. Run `TaskbarFold.exe`. Settings open and the app sits in the tray.
-2. **New** → name the group, pick a colour, set the number of columns. For the icon,
-   pick an emoji, type your own (`Win`+`.` opens the Windows emoji panel), or choose an
-   image file. Without either, the tile shows the group's initial.
+2. **New group** (the **+** next to *Groups*) → name the group, pick a colour, set the
+   number of columns. For the icon, pick an emoji, type your own (`Win`+`.` opens the
+   Windows emoji panel), or choose an image file. Without either, the tile shows the
+   group's initial.
 3. Add shortcuts: **Add file…**, drag them in from Explorer, or double-click an entry in
    **Installed applications** (Store apps included).
-4. **Prepare shortcut**. Explorer opens with the generated `.lnk` selected — drag it onto
+4. **Pin to taskbar**. Explorer opens with the generated `.lnk` selected — drag it onto
    the taskbar, or right-click it and choose *Pin to taskbar*.
 
 Clicking the pinned button opens the flyout. Inside it:
@@ -130,8 +132,9 @@ without a display.
 
 Once a day the resident fetches a small static file and compares its version with the
 running build. If a newer one is published it shows a tray notification; clicking it
-opens the download page. Settings has the current version, a **Check now** button that
-ignores the daily throttle, and a switch to turn the whole thing off.
+opens the download page. **Preferences** in the settings window has the current version,
+a **Check now** button that ignores the daily throttle, and a switch to turn the whole
+thing off.
 
 The feed is `https://taskbarfold.duckapps.ru/latest.json` — a plain file, not the GitHub
 API. The API allows 60 unauthenticated requests an hour per IP, so a single office behind
