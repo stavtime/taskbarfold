@@ -6,6 +6,13 @@ and the project uses [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.1.1] — 2026-12-27
+
+### Added
+
+- **Support the developer** in Preferences opens the same T-Bank donation page as
+  the website in your default browser. The button is available in English and Russian.
+
 ## [1.1.0] — 2026-12-27
 
 ### Added
@@ -137,6 +144,7 @@ First working build. Covers milestones M0 through M5 of `PROJECT.md`.
 - The acrylic backdrop needs Windows 11 build 22621 or newer; older systems get a
   solid colour with transparency.
 
-[Unreleased]: https://github.com/stavtime/taskbarfold/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/stavtime/taskbarfold/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/stavtime/taskbarfold/releases/tag/v1.1.1
 [1.1.0]: https://github.com/stavtime/taskbarfold/releases/tag/v1.1.0
 [0.1.0]: https://github.com/stavtime/taskbarfold/releases/tag/SOFT

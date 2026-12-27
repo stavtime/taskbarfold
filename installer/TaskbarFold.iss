@@ -9,7 +9,7 @@
 ; Overridden by CI with the git tag: ISCC /DAppVersion=0.2.0
 ; The literal below is only the fallback for a local build.
 #ifndef AppVersion
-  #define AppVersion "1.1.0"
+  #define AppVersion "1.1.1"
 #endif
 #define AppPublisher "TaskbarFold contributors"
 #define AppUrl "https://github.com/stavtime/taskbarfold"

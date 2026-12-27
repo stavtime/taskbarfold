@@ -528,7 +528,20 @@
                 <ScrollViewer VerticalScrollBarVisibility="Auto"
                               Visibility="{Binding IsPreferencesOpen, Converter={StaticResource BoolToVisibility}}">
                     <StackPanel Margin="36,28,36,36" MaxWidth="1000">
-                        <TextBlock Text="{x:Static t:Text.Preferences}" Style="{StaticResource TitleText}" Margin="0,0,0,24" />
+                        <DockPanel Margin="0,0,0,24">
+                            <Button DockPanel.Dock="Right" VerticalAlignment="Center"
+                                    Command="{Binding SupportDeveloperCommand}"
+                                    AutomationProperties.Name="{x:Static t:Text.SupportDeveloper}"
+                                    ToolTip="{x:Static t:Text.SupportDeveloperHint}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{StaticResource GlyphHeart}" Style="{StaticResource Glyph}"
+                                               Foreground="{DynamicResource AccentTextBrush}" Margin="0,0,8,0" />
+                                    <TextBlock Text="{x:Static t:Text.SupportDeveloper}" />
+                                </StackPanel>
+                            </Button>
+                            <TextBlock Text="{x:Static t:Text.Preferences}" Style="{StaticResource TitleText}"
+                                       VerticalAlignment="Center" />
+                        </DockPanel>
 
                         <Border Style="{StaticResource SettingRow}">
                             <DockPanel>

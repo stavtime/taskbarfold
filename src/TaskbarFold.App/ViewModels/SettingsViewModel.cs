@@ -150,6 +150,10 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     // -- Application-wide preferences ------------------------------------------------
 
+    [RelayCommand]
+    private static void SupportDeveloper() =>
+        AppHost.OpenUrl("https://paylink.tbank-online.com/2171febb-1227-4f61-bbef-2fad3534011c");
+
     // Consent belongs to this Windows profile. Loading or importing a groups document
     // must never enable statistics. Only explicit button actions change this state.
     public bool NeedsUsageDecision => UsageStats.Current.Consent is null;

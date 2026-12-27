@@ -23,6 +23,7 @@
     <sys:String x:Key="GlyphCopy">&#xE8C8;</sys:String>
     <sys:String x:Key="GlyphDelete">&#xE74D;</sys:String>
     <sys:String x:Key="GlyphSettings">&#xE713;</sys:String>
+    <sys:String x:Key="GlyphHeart">&#xEB52;</sys:String>
     <sys:String x:Key="GlyphPin">&#xE718;</sys:String>
     <sys:String x:Key="GlyphUp">&#xE70E;</sys:String>
     <sys:String x:Key="GlyphDown">&#xE70D;</sys:String>

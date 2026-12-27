@@ -170,6 +170,12 @@ public static class Text
 
     // -- Preferences -----------------------------------------------------------------------
 
+    public static string SupportDeveloper => T("Support the developer", "Поддержать разработчика");
+
+    public static string SupportDeveloperHint => T(
+        "Open the T-Bank donation page in your browser",
+        "В браузере откроется страница Т-Банка для донатов");
+
     public static string Theme => T("Theme", "Тема");
 
     public static string ThemeDescription => T("Colours of the flyout and this window", "Цвета всплывающего окна и параметров");
