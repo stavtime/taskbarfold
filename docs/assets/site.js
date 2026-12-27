@@ -1,80 +1,97 @@
-/* TaskbarFold site: theme lock and scroll reveals. No dependencies.
-   Language is a real page (/ and /en/), not a runtime switch. */
-(function () {
-  'use strict';
+(() => {
+  const header = document.querySelector('.header');
+  const menu = header.querySelector('.menu-toggle');
 
-  var root = document.documentElement;
-  var en = root.lang === 'en';
-
-  /* ---- Theme bootstrap ------------------------------------------------- */
-  var saved = null;
-  try { saved = localStorage.getItem('tbf-theme'); } catch (e) {}
-  var prefersDark = !window.matchMedia('(prefers-color-scheme: light)').matches;
-  root.dataset.theme = (saved ? saved === 'dark' : prefersDark) ? 'dark' : 'light';
-
-  /* ---- Safe screenshot fallback --------------------------------------- */
-  function replaceFailedScreenshot(img) {
-    var box = document.createElement('div');
-    var icon = document.createElement('i');
-    var title = document.createElement('b');
-    var size = document.createElement('span');
-    box.className = 'shot__pending';
-    icon.className = 'ph ph-image';
-    title.textContent = img.dataset.slot || '';
-    size.textContent = img.dataset.size || '';
-    box.appendChild(icon);
-    box.appendChild(title);
-    box.appendChild(size);
-    if (img.parentNode) img.parentNode.replaceChild(box, img);
+  function toggleMenu(open) {
+    header.classList.toggle('expanded', open);
+    menu.setAttribute('aria-expanded', String(open));
   }
 
-  var screenshots = document.querySelectorAll('img[data-slot]');
-  for (var shot = 0; shot < screenshots.length; shot++) {
-    screenshots[shot].addEventListener('error', function () {
-      replaceFailedScreenshot(this);
-    });
-  }
-
-  /* ---- Theme ----------------------------------------------------------- */
-  var themeBtn = document.getElementById('theme');
-
-  function paintTheme() {
-    var dark = root.dataset.theme === 'dark';
-    var icon = themeBtn.querySelector('i');
-    if (icon) icon.className = 'ph ' + (dark ? 'ph-sun' : 'ph-moon');
-    themeBtn.setAttribute('aria-label', en
-      ? (dark ? 'Switch to light theme' : 'Switch to dark theme')
-      : (dark ? 'Включить светлую тему' : 'Включить тёмную тему'));
-  }
-
-  themeBtn.addEventListener('click', function () {
-    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-    try { localStorage.setItem('tbf-theme', root.dataset.theme); } catch (e) {}
-    paintTheme();
+  menu.hidden = false;
+  menu.addEventListener('click', () => {
+    const open = !header.classList.contains('expanded');
+    toggleMenu(open);
+    if (open) header.querySelector('nav a').focus({ preventScroll: true });
+  });
+  header.addEventListener('focusout', event => {
+    if (!header.contains(event.relatedTarget)) toggleMenu(false);
+  });
+  document.addEventListener('click', event => {
+    if (!menu.contains(event.target)) toggleMenu(false);
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && header.classList.contains('expanded')) {
+      toggleMenu(false);
+      menu.focus();
+    }
   });
 
-  paintTheme();
-
-  /* ---- Scroll reveal ---------------------------------------------------- */
-  /* Entry follows reading order, so the eye lands on the first item first. */
-  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var targets = document.querySelectorAll('.reveal');
-  var i;
-
-  if (reduced || !('IntersectionObserver' in window)) {
-    for (i = 0; i < targets.length; i++) targets[i].classList.add('in');
-    return;
+  // Keep the instructions in the document when dialogs or scripts are unavailable.
+  const dialog = document.querySelector('dialog');
+  if (dialog.showModal) {
+    dialog.append(document.getElementById('how'));
+    const showGuide = () => {
+      if (header.classList.contains('expanded')) menu.focus({ preventScroll: true });
+      dialog.showModal();
+      dialog.scrollTop = 0;
+    };
+    for (const link of document.querySelectorAll('[data-guide]')) {
+      link.setAttribute('aria-haspopup', 'dialog');
+      link.addEventListener('click', event => {
+        event.preventDefault();
+        showGuide();
+      });
+    }
+    dialog.addEventListener('click', event => {
+      if (event.target !== dialog) return;
+      const rect = dialog.getBoundingClientRect();
+      if (event.clientX < rect.left || event.clientX > rect.right ||
+          event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+    });
+    if (location.hash === '#how') showGuide();
   }
 
-  var io = new IntersectionObserver(function (entries) {
-    entries.forEach(function (entry, n) {
-      if (!entry.isIntersecting) return;
-      var el = entry.target;
-      el.style.transitionDelay = Math.min(n, 5) * 60 + 'ms';
-      el.classList.add('in');
-      io.unobserve(el);
-    });
-  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.15 });
+  const choices = document.querySelector('.choices');
+  function selectBuild(id) {
+    for (const button of choices.querySelectorAll('button')) {
+      const target = button.getAttribute('aria-controls');
+      button.setAttribute('aria-pressed', String(target === id));
+      document.getElementById(target).hidden = target !== id;
+    }
+  }
 
-  for (i = 0; i < targets.length; i++) io.observe(targets[i]);
+  choices.hidden = false;
+  choices.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (button) selectBuild(button.getAttribute('aria-controls'));
+  });
+  selectBuild(location.hash === '#portable' ? 'portable' : 'installer');
+
+  // The app opens this section from its consent controls.
+  const privacy = document.getElementById('privacy');
+  function revealPrivacy() {
+    if (location.hash === '#privacy') privacy.open = true;
+  }
+  revealPrivacy();
+  window.addEventListener('hashchange', revealPrivacy);
+  document.querySelector('a[href="#privacy"]').addEventListener('click', () => { privacy.open = true; });
+
+  const root = document.documentElement;
+  const theme = document.getElementById('theme');
+  const en = root.lang === 'en';
+  function setTheme(light) {
+    root.dataset.theme = light ? 'light' : 'dark';
+    theme.textContent = en
+      ? (light ? 'Dark theme' : 'Light theme')
+      : (light ? 'Тёмная тема' : 'Светлая тема');
+  }
+
+  theme.hidden = false;
+  let light = false;
+  try { light = localStorage.getItem('tbf-theme') === 'light'; } catch {}
+  setTheme(light);
+  theme.addEventListener('click', () => {
+    setTheme(root.dataset.theme !== 'light');
+    try { localStorage.setItem('tbf-theme', root.dataset.theme); } catch {}
+  });
 })();

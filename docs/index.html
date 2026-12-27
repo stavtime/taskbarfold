@@ -1,379 +1,274 @@
-﻿<!doctype html>
-<html lang="ru" data-theme="dark">
+<!doctype html>
+<html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TaskbarFold: папки на панели задач Windows</title>
-<meta name="description" content="Бесплатная утилита с открытым кодом: мини-папки на панели задач Windows 10 и 11. Клик по группе открывает компактное окно с иконками приложений.">
-<meta name="color-scheme" content="dark light">
-
-<link rel="canonical" href="https://taskbarfold.duckapps.ru/">
-<link rel="alternate" hreflang="ru" href="https://taskbarfold.duckapps.ru/">
-<link rel="alternate" hreflang="en" href="https://taskbarfold.duckapps.ru/en/">
-<link rel="alternate" hreflang="x-default" href="https://taskbarfold.duckapps.ru/en/">
-
-<meta property="og:type" content="website">
-<meta property="og:locale" content="ru_RU">
-<meta property="og:title" content="TaskbarFold: папки на панели задач Windows">
-<meta property="og:description" content="Бесплатно и с открытым кодом. Четыре группы на панели задач вместо тридцати иконок.">
-<meta property="og:url" content="https://taskbarfold.duckapps.ru/">
-<meta property="og:image" content="https://taskbarfold.duckapps.ru/screenshots/flyout.png">
-<meta name="twitter:card" content="summary_large_image">
-
-<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/icons.css">
-<link rel="stylesheet" href="assets/site.css">
-<script src="assets/site.js" defer></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08081b">
+  <title>TaskbarFold — группы ярлыков на панели задач Windows 10 и 11</title>
+  <meta name="description" content="Собери ярлыки в группы ярлыков на панели задач Windows. Попробуй поиск, переключение групп и выбор цвета в демо. Скачай бесплатный установщик или ZIP для Windows 10 и 11.">
+  <link rel="canonical" href="https://taskbarfold.duckapps.ru/">
+  <link rel="alternate" hreflang="ru" href="https://taskbarfold.duckapps.ru/">
+  <link rel="alternate" hreflang="en" href="https://taskbarfold.duckapps.ru/en/">
+  <link rel="alternate" hreflang="x-default" href="https://taskbarfold.duckapps.ru/en/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:title" content="TaskbarFold — группы ярлыков на панели задач Windows">
+  <meta property="og:description" content="Одна группа для работы, вторая для дизайна, третья для отдыха. Бесплатно для Windows 10 и 11.">
+  <meta property="og:url" content="https://taskbarfold.duckapps.ru/">
+  <meta property="og:image" content="https://taskbarfold.duckapps.ru/assets/preview.png">
+  <meta property="og:image:alt" content="Группа «Работа» с восемью ярлыками над панелью задач Windows">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/city.png" as="image">
+  <link rel="stylesheet" href="assets/site.css">
+  <link rel="stylesheet" href="assets/demo.css">
+  <script defer src="assets/site.js"></script>
+  <script defer src="assets/demo.js"></script>
 </head>
-
 <body>
-<a class="skip" href="#main">К содержанию</a>
+  <a href="#main" class="skip">К содержанию</a>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="heart" viewBox="0 0 17 15">
+      <path fill="#c42a77" d="M2 1h5v2h3V1h5v2h2v6h-2v2h-2v2H6v-2H4V9H2V3h2z"/>
+      <path fill="#ff629e" d="M2 0h5v2h3V0h5v2h2v5h-2v2h-2v2H6v-2H4V7H0V2h2zM6 11h5v2H6z"/>
+      <path fill="#ffe2ec" d="M2 3h2V2h2v2H4v2H2z"/>
+      <path fill="#f83f83" d="M13 5h2v2h-2v2h-2v2H8V9h2V7h3z"/>
+    </symbol>
+    <symbol id="save" viewBox="0 0 24 24">
+      <path d="M12 3v12m-5-5 5 5 5-5M3 15v3a3 3 0 0 0 3 3h12a3 3 0 0 0 3-3v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="windows" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M1 1h10.3v10.3H1zm11.7 0H23v10.3H12.7zM1 12.7h10.3V23H1zm11.7 0H23V23H12.7z"/>
+    </symbol>
+    <symbol id="github" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.82-.26.82-.58v-2.24c-3.34.73-4.04-1.42-4.04-1.42-.55-1.38-1.34-1.75-1.34-1.75-1.09-.75.08-.73.08-.73 1.21.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5.99.1-.78.42-1.31.76-1.61-2.66-.3-5.46-1.33-5.46-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.24 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.8 5.62-5.47 5.92.43.37.81 1.1.81 2.22v3.31c0 .32.22.69.83.58A12 12 0 0 0 12 .5Z"/>
+    </symbol>
+    <symbol id="search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+      <circle cx="10" cy="10" r="7"/><path d="m15.5 15.5 6 6"/>
+    </symbol>
+    <symbol id="zip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+      <path d="M3 8h18v13H3zM2 3h20v5H2zM10 12h4" stroke-linecap="round"/>
+    </symbol>
+  </svg>
 
-<header class="nav" id="top">
-  <div class="nav__in">
-    <a class="brand" href="#top">
-      <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-        <rect x="1" y="1" width="30" height="30" rx="9" class="brand__plate"/>
-        <rect x="8"  y="8"  width="6.5" height="6.5" rx="2.2" class="brand__dot"/>
-        <rect x="17.5" y="8"  width="6.5" height="6.5" rx="2.2" class="brand__dot"/>
-        <rect x="8"  y="17.5" width="6.5" height="6.5" rx="2.2" class="brand__dot"/>
-        <rect x="17.5" y="17.5" width="6.5" height="6.5" rx="2.2" class="brand__dot brand__dot--lit"/>
-      </svg>
-      <span class="brand__name">TaskbarFold</span>
-    </a>
+  <div id="top" class="scene">
+    <div class="sky" aria-hidden="true"></div>
+    <header class="header wrap">
+      <a class="logo" href="#top"><img src="assets/logo.svg" width="40" height="40" alt="">TaskbarFold</a>
+      <nav id="nav" aria-label="Разделы сайта">
+        <a href="#features">Возможности</a>
+        <a href="#how" data-guide>Как начать</a>
+        <a href="#download">Скачать</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="utilities">
+        <a class="language" href="en/" lang="en" hreflang="en" aria-label="In English">EN</a>
+        <a class="repo" href="#support" aria-label="Поддержать TaskbarFold"><svg aria-hidden="true"><use href="#heart"/></svg>Поддержать</a>
+        <button hidden type="button" class="menu-toggle" aria-label="Меню" aria-controls="nav" aria-expanded="false"><span></span><span></span></button>
+      </div>
+    </header>
+    <section class="hero wrap" aria-labelledby="headline" id="main">
+      <div class="intro">
+        <a class="release" href="#download"><i></i>Версия 1.1.0</a>
+        <h1 id="headline">Группы ярлыков<br><span>на панели задач</span></h1>
+        <p>Объедини программы под одним значком с&nbsp;TaskbarFold. Первым кликом открой группу, вторым&nbsp;— нужное приложение.</p>
+        <div class="actions">
+          <a class="primary" href="#download"><svg aria-hidden="true"><use href="#save"/></svg>Скачать бесплатно</a>
+          <span class="platform"><svg aria-hidden="true"><use href="#windows"/></svg>Windows 10 / 11</span>
+        </div>
+      </div>
 
-    <nav class="nav__links" aria-label="Разделы">
-      <a href="#why">Зачем</a>
-      <a href="#features">Возможности</a>
-      <a href="#how">Как это работает</a>
-      <a href="#free">Бесплатно</a>
-      <a href="#faq">Вопросы</a>
-    </nav>
-
-    <div class="nav__act">
-      <a class="iconbtn" href="en/" hreflang="en" lang="en" aria-label="Read this page in English">EN</a>
-      <button class="iconbtn" id="theme" type="button" aria-label="Переключить тему">
-        <i class="ph ph-moon" aria-hidden="true"></i>
-      </button>
-      <a class="iconbtn iconbtn--gh" href="https://github.com/stavtime/taskbarfold" aria-label="GitHub">
-        <i class="ph ph-github-logo" aria-hidden="true"></i>
-      </a>
-      <a class="btn btn--sm" href="https://github.com/stavtime/taskbarfold/releases/latest">Скачать</a>
-    </div>
+      <div class="showcase" aria-label="Интерактивная демонстрация TaskbarFold" role="group" data-nosnippet>
+        <noscript><img class="demo-still" src="screenshots/flyout.png" width="502" height="343" alt="Открытая группа «Утилиты» с восемью ярлыками"></noscript>
+        <div id="demo" hidden>
+          <div class="stage">
+            <div class="flyout">
+              <div class="flyout-head">
+                <strong id="group-name"></strong>
+                <label class="search"><svg aria-hidden="true"><use href="#search"/></svg>
+                  <input type="search" autocomplete="off" spellcheck="false" placeholder="Поиск" aria-label="Найти приложение в группе">
+                </label>
+              </div>
+              <div class="shortcuts" role="group" aria-labelledby="group-name"></div>
+              <p class="no-results" hidden>Нет совпадений</p>
+            </div>
+            <div class="feedback" role="status"></div>
+          </div>
+          <div class="taskbar" role="group" aria-label="Группы на панели задач">
+            <svg class="start" aria-hidden="true"><use href="#windows"/></svg>
+            <div class="group-buttons"></div>
+            <div class="tray" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 8a16 16 0 0 1 20 0M5 12a11 11 0 0 1 14 0M8.5 16a6 6 0 0 1 7 0"/><circle cx="12" cy="19" r="1"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 9h4l6-5v16l-6-5H2zM15 8q4 4 0 8M18 5q7 7 0 14"/></svg>
+              <time></time>
+            </div>
+          </div>
+          <div class="themes">
+            <span class="hint" aria-hidden="true">Смени цвет<svg viewBox="0 0 64 30" fill="none"><path d="M2 4C8 24 32 32 59 13M49 11l11 1-4 11" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg></span>
+            <div class="swatches" role="group" aria-label="Цвет группы"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <a href="#features" class="down" aria-label="Перейти к возможностям"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="m5 10 9 9 9-9" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/></svg></a>
   </div>
-</header>
 
-<main id="main">
+  <main>
+    <section class="features wrap section" id="features" aria-labelledby="features-title">
+      <h2 id="features-title">Что умеет <span>TaskbarFold</span></h2>
+      <div class="feature-grid">
+        <article>
+          <img class="pixel app-mark" src="assets/logo.svg" width="56" height="56" alt="">
+          <h3>Группы для разных задач</h3>
+          <p>Сложи редактор, браузер и&nbsp;чаты в&nbsp;«Работу». На&nbsp;панели они займут одно место. Чтобы поменять порядок, перетащи значки внутри группы.</p>
+        </article>
+        <article>
+          <svg class="pixel" viewBox="0 0 28 24" aria-hidden="true">
+            <path fill="#564fd9" d="M0 5h2V3h24v2h2v16h-2v2H2v-2H0z"/>
+            <path fill="#aba9ff" d="M0 2h2V0h24v2h2v16h-2v2H2v-2H0z"/>
+            <path fill="#493773" d="M3 4h4v4H3zm6 0h4v4H9zm6 0h4v4h-4zm6 0h4v4h-4zM3 10h4v5H3zm6 0h16v5H9z"/>
+            <path fill="#aafaff" d="M3 3h4v3H3zm6 0h4v3H9zm6 0h4v3h-4zm6 0h4v3h-4zM3 9h4v4H3zm6 0h16v4H9z"/>
+          </svg>
+          <h3>Запуск с клавиатуры</h3>
+          <p>Открой группу и&nbsp;нажми цифру от&nbsp;1&nbsp;до&nbsp;9. Если ярлыков больше, набери часть названия и&nbsp;нажми Enter.</p>
+        </article>
+        <article>
+          <svg class="pixel" viewBox="0 0 28 24" aria-hidden="true">
+            <path fill="#bf438e" d="M0 4h2V2h10v2h2v10H4v-2H0zm16 0h2V2h8v2h2v8h-2v2H16zM1 15h11v9H3v-2H1zm15 0h11v7h-2v2h-9z"/>
+            <path fill="#ff83bd" d="M0 2h2V0h8v2h2v8h-2v1H2V9H0z"/><path fill="#9b88ff" d="M16 2h2V0h8v2h2v7h-2v2h-8V9h-2z"/>
+            <path fill="#64d8fd" d="M0 15h2v-2h8v2h2v5h-2v2H2v-2H0z"/><path fill="#ffb559" d="M16 15h2v-2h8v2h2v5h-2v2h-8v-2h-2z"/>
+            <path fill="#ffffffb3" d="M2 2h5v2H2zm16 0h5v2h-5zM2 15h5v2H2zm16 0h5v2h-5z"/>
+          </svg>
+          <h3>Свой цвет и значок</h3>
+          <p>Выбери цвет, поставь эмодзи или картинку. Настрой прозрачность фона и&nbsp;число столбцов для каждой группы.</p>
+          <a class="text-link" data-guide href="#how">Посмотреть настройки <span aria-hidden="true">↗</span></a>
+        </article>
+      </div>
+    </section>
 
-  <!-- Hero: asymmetric split -->
-  <section class="hero">
-    <div class="wrap hero__grid">
-      <div class="hero__copy">
-        <p class="eyebrow">Бесплатно и с открытым кодом</p>
-        <h1 class="display">Папки на панели задач Windows</h1>
-        <p class="lead">
-          Клик по группе открывает компактное окно с иконками приложений. Четыре группы вместо тридцати ярлыков.
-        </p>
-        <div class="row">
-          <a class="btn btn--lg" href="https://github.com/stavtime/taskbarfold/releases/latest">
-            <i class="ph ph-download-simple" aria-hidden="true"></i>
-            <span>Скачать</span>
-          </a>
-          <a class="btn btn--ghost btn--lg" href="https://github.com/stavtime/taskbarfold">
-            <i class="ph ph-github-logo" aria-hidden="true"></i>
-            <span>GitHub</span>
-          </a>
+    <section id="how" class="guide wrap" aria-labelledby="guide-title">
+      <h2 id="guide-title">Первая группа за три шага</h2>
+      <ol>
+        <li>Нажми «+» рядом с&nbsp;«Группы». Дай группе имя и&nbsp;выбери значок.</li>
+        <li>Перетащи ярлыки из&nbsp;Проводника или дважды щёлкни по&nbsp;программе в&nbsp;списке установленных приложений.</li>
+        <li>Нажми «Закрепить на&nbsp;панели задач». В&nbsp;Проводнике откроется папка с&nbsp;выделенным ярлыком. Перетащи его на&nbsp;панель задач.</li>
+      </ol>
+      <img src="screenshots/settings.png" loading="lazy" width="1166" height="933" alt="Настройки группы «Утилиты» в TaskbarFold">
+    </section>
+
+    <section class="wrap section downloads" id="download" aria-labelledby="get-title">
+      <div>
+        <h2 id="get-title">Скачать <span>TaskbarFold</span></h2>
+        <p>Windows 10 (1809+) и Windows 11 · x64</p>
+        <div class="choices" role="group" aria-label="Выбери вариант установки" hidden>
+          <button type="button" aria-pressed="true" aria-controls="installer"><svg aria-hidden="true"><use href="#windows"/></svg>Установщик</button>
+          <button type="button" aria-pressed="false" aria-controls="portable"><svg aria-hidden="true"><use href="#zip"/></svg>Без установки</button>
         </div>
+        <a href="https://github.com/stavtime/taskbarfold/releases/tag/v1.1.0" class="text-link">Что нового в версии 1.1.0 ↗</a><br>
+        <a href="#how" data-guide class="text-link">Как создать первую группу <span aria-hidden="true">↗</span></a>
       </div>
-
-      <figure class="hero__shot shot">
-        <img src="screenshots/flyout.png" width="502" height="343"
-             alt="Всплывающее окно TaskbarFold с иконками приложений"
-             data-slot="screenshots/flyout.png" data-size="1280 x 720">
-      </figure>
-    </div>
-  </section>
-
-  <!-- Why: full-bleed statement band -->
-  <section class="band" id="why">
-    <div class="wrap">
-      <h2 class="h2 band__title">Панель задач кончается на пятнадцатой иконке</h2>
-      <p class="band__body">
-        Windows не умеет группировать закреплённые ярлыки: ни папок, ни вложенности. После десятка иконок ряд превращается в свалку, которую приходится разглядывать.
-      </p>
-
-      <div class="band__pair">
-        <figure class="shot shot--wide">
-          <img src="screenshots/taskbar-before.png" width="1200" height="200"
-               alt="Панель задач с большим числом отдельных иконок"
-               data-slot="screenshots/taskbar-before.png" data-size="1200 x 200">
-          <figcaption>Без TaskbarFold</figcaption>
-        </figure>
-        <figure class="shot shot--wide">
-          <img src="screenshots/taskbar-after.png" width="1200" height="200"
-               alt="Панель задач с четырьмя группами TaskbarFold"
-               data-slot="screenshots/taskbar-after.png" data-size="1200 x 200">
-          <figcaption>С TaskbarFold</figcaption>
-        </figure>
-      </div>
-    </div>
-  </section>
-
-  <!-- Features: bento -->
-  <section class="sec" id="features">
-    <div class="wrap">
-      <h2 class="h2 reveal">Сделано под то, как панелью задач пользуются на самом деле</h2>
-
-      <div class="bento">
-        <article class="cell cell--hero reveal">
-          <div class="cell__text">
-            <h3>Открывается мгновенно</h3>
-            <p>
-              Резидент в трее держит окно каждой группы уже собранным. Клик показывает готовое окно, а не запускает новый процесс.
-            </p>
-          </div>
-          <div class="cell__shot shot">
-            <img src="screenshots/search.png" width="900" height="640"
-                 alt="Фильтрация иконок вводом текста"
-                 data-slot="screenshots/search.png" data-size="900 x 640">
-          </div>
+      <div class="instructions" aria-live="polite">
+        <article id="installer">
+          <h3>Установка для одного пользователя</h3>
+          <ol>
+            <li>Скачай и&nbsp;запусти установщик. Права администратора не&nbsp;понадобятся.</li>
+            <li>Следуй подсказкам мастера установки.</li>
+            <li>Открой TaskbarFold через «Пуск» и&nbsp;нажми «+» рядом с&nbsp;«Группы».</li>
+          </ol>
+          <a class="primary" href="https://github.com/stavtime/taskbarfold/releases/download/v1.1.0/TaskbarFold-1.1.0-setup.exe" download><svg aria-hidden="true"><use href="#save"/></svg>Скачать установщик</a>
+          <small>EXE · 50,3 МБ · Версия 1.1.0</small>
         </article>
-
-        <article class="cell reveal">
-          <i class="ph ph-keyboard cell__icon" aria-hidden="true"></i>
-          <h3>Всё с клавиатуры</h3>
-          <p>Набор текста фильтрует группу, цифра запускает приложение по позиции.</p>
-          <p class="keys" aria-hidden="true">
-            <kbd>A-Z</kbd><kbd>1-9</kbd><kbd>&uarr;</kbd><kbd>&darr;</kbd><kbd>Enter</kbd><kbd>Esc</kbd>
-          </p>
-        </article>
-
-        <article class="cell cell--tint reveal">
-          <i class="ph ph-monitor cell__icon" aria-hidden="true"></i>
-          <h3>Тот монитор, та сторона</h3>
-          <p>
-            Per-monitor v2 DPI. Окно прижимается к панели задач того экрана, где курсор, включая режим автоскрытия.
-          </p>
-        </article>
-
-        <article class="cell reveal">
-          <i class="ph ph-storefront cell__icon" aria-hidden="true"></i>
-          <h3>Приложения из Store</h3>
-          <p>
-            Упакованные приложения находятся вместе с их AppUserModelID и запускаются через оболочку.
-          </p>
-        </article>
-
-        <article class="cell reveal">
-          <div class="swatch" aria-hidden="true"><span></span><span></span></div>
-          <h3>Светлая и тёмная</h3>
-          <p>
-            По умолчанию следует настройке Windows. На Windows 11 окно настроек лежит на Mica, а всплывающее окно на акриле.
-          </p>
-        </article>
-
-        <article class="cell reveal">
-          <i class="ph ph-arrows-clockwise cell__icon" aria-hidden="true"></i>
-          <h3>Битые ярлыки чинятся</h3>
-          <p>
-            Переехавшее приложение ищется по имени файла и привязывается заново, а не остаётся мёртвой иконкой.
-          </p>
+        <article id="portable">
+          <h3>Портативная версия</h3>
+          <ol>
+            <li>Скачай ZIP и&nbsp;распакуй архив целиком в&nbsp;одну папку.</li>
+            <li>Запусти <b>TaskbarFold.exe</b> из&nbsp;этой папки.</li>
+            <li>Оставь <b>TaskbarFold.Launcher.exe</b> рядом с&nbsp;основной программой. Он&nbsp;открывает группы с&nbsp;панели задач.</li>
+          </ol>
+          <a class="primary" href="https://github.com/stavtime/taskbarfold/releases/download/v1.1.0/TaskbarFold-portable-win-x64.zip" download><svg aria-hidden="true"><use href="#save"/></svg>Скачать ZIP</a>
+          <small>ZIP · 68,7 МБ · Версия 1.1.0</small>
         </article>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- How it works: sticky visual + rail -->
-  <section class="sec sec--alt" id="how">
-    <div class="wrap how">
-      <div class="how__vis">
-        <figure class="shot">
-          <img src="screenshots/settings.png" width="1166" height="933"
-               alt="Окно настроек TaskbarFold"
-               data-slot="screenshots/settings.png" data-size="1280 x 860">
-        </figure>
+    <section class="section faq wrap" id="faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Частые вопросы</h2>
+      <div>
+        <details>
+          <summary>Как открыть программу из группы?</summary>
+          <p>Нажми на&nbsp;закреплённую группу, затем на&nbsp;значок программы. Окно группы закроется, а&nbsp;программа запустится. В&nbsp;демо на&nbsp;сайте запуск только имитируется.</p>
+        </details>
+        <details>
+          <summary>Почему ярлык нужно перетащить вручную?</summary>
+          <p>Windows оставляет последнее действие за&nbsp;тобой. TaskbarFold создаёт ярлык и&nbsp;выделяет его в&nbsp;Проводнике. Перетащи ярлык на&nbsp;панель задач или выбери «Закрепить на&nbsp;панели задач» в&nbsp;контекстном меню.</p>
+        </details>
+        <details>
+          <summary>Можно добавить приложения из Microsoft Store?</summary>
+          <p>Да. В&nbsp;настройках группы найди нужную программу в&nbsp;списке установленных приложений и&nbsp;дважды щёлкни по&nbsp;ней.</p>
+        </details>
+        <details>
+          <summary>Нужно отдельно устанавливать .NET?</summary>
+          <p>Нет, среда .NET уже включена. Если выбрал ZIP, распакуй все файлы в&nbsp;одну папку и&nbsp;переноси их вместе.</p>
+        </details>
+        <details>
+          <summary>Есть русский интерфейс?</summary>
+          <p>Да. На&nbsp;русской версии Windows TaskbarFold откроется на&nbsp;русском языке. Для остальных языков системы используется английский.</p>
+        </details>
+        <details>
+          <summary>Где хранятся мои данные?</summary>
+          <p>Группы и&nbsp;настройки хранятся на&nbsp;компьютере в&nbsp;<code>%APPDATA%\TaskbarFold</code>. Автоматическую проверку обновлений можно отключить в&nbsp;параметрах.</p>
+        </details>
+        <details id="privacy">
+          <summary>Что входит в статистику использования?</summary>
+          <p>Статистика выключена, пока ты её не&nbsp;разрешишь. Отключить её можно в&nbsp;параметрах TaskbarFold. При отказе приложение удалит локальный код установки и&nbsp;перестанет отправлять события.</p>
+          <p>При согласии TaskbarFold передаёт на&nbsp;mindsell.ru версию, тип установки, случайные коды установки и&nbsp;сеанса, номер пакета и&nbsp;счётчики действий. Например, сколько раз открывалась группа или использовался поиск. Пока приложение работает, оно подаёт сигнал примерно раз в&nbsp;минуту. Названия программ, пути к&nbsp;файлам и&nbsp;поисковые запросы остаются на&nbsp;компьютере.</p>
+          <p>Сервер хранит хеши кодов сеансов до&nbsp;суток после последнего сигнала, хеши кодов установок до&nbsp;90 дней. Сводки действий за&nbsp;90 дней хранятся отдельно. Очистка выполняется каждый час. При скачивании GitHub ведёт собственный счётчик загрузок.</p>
+        </details>
       </div>
+    </section>
 
-      <div class="how__rail">
-        <h2 class="h2">От установки до закреплённой группы</h2>
-
-        <div class="step reveal">
-          <h3>Создать группу</h3>
-          <p>
-            Имя, цвет, число колонок. У группы есть постоянный идентификатор, поэтому переименование не ломает закрепление.
-          </p>
-        </div>
-
-        <div class="step reveal">
-          <h3>Добавить ярлыки</h3>
-          <p>
-            Перетащить из Проводника, выбрать файл или дважды кликнуть по строке в списке установленных приложений.
-          </p>
-        </div>
-
-        <div class="step reveal">
-          <h3>Закрепить</h3>
-          <p>
-            Одна кнопка создаёт ярлык и открывает Проводник с ним выделенным. Перетащите его на панель задач, и группа работает.
-          </p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Free: tinted full-bleed band -->
-  <section class="free" id="free">
-    <div class="wrap free__in">
-      <p class="eyebrow">Цена</p>
-      <h2 class="display display--sm">Бесплатно, и останется бесплатным</h2>
-
-      <ul class="facts">
-        <li>Без рекламы</li>
-        <li>Без телеметрии</li>
-        <li>Без аккаунта</li>
-        <li>Без платной версии</li>
-      </ul>
-
-      <p class="free__note">
-        Исходный код опубликован под лицензией MIT: читайте, собирайте, меняйте, выпускайте свою сборку.
-      </p>
-      <p class="row">
-        <a class="btn btn--lg" href="https://github.com/stavtime/taskbarfold/releases/latest">
-          <i class="ph ph-download-simple" aria-hidden="true"></i>
-          <span>Скачать</span>
+    <section class="wrap related" id="more" aria-labelledby="more-title">
+      <h2 id="more-title">Другие приложения <span>MindSell</span></h2>
+      <div class="other-apps">
+        <a href="https://mindsell.ru/ritm/" target="_blank" rel="noopener noreferrer">
+          <img src="assets/ritm.png" width="50" height="50" alt="">
+          <h3>Ритм</h3>
+          <p>Плеер для Яндекс Музыки со&nbsp;скинами в&nbsp;стиле Winamp.</p>
         </a>
-        <a class="link" href="https://github.com/stavtime/taskbarfold/blob/main/LICENSE">Читать лицензию</a>
-      </p>
-    </div>
-  </section>
-
-  <!-- Comparison: paired rows -->
-  <section class="sec" id="compare">
-    <div class="wrap">
-      <h2 class="h2">Что изменилось после taskbar-groups</h2>
-      <p class="sub">
-        Проект с открытым кодом, который решил эту задачу первым, заброшен с января 2021 года и написан на фреймворке старше Windows 11. TaskbarFold реализует ту же идею заново.
-      </p>
-
-      <div class="pairs">
-        <div class="pair reveal">
-          <p class="pair__old">Холодный старт процесса на каждый клик</p>
-          <p class="pair__new">Резидент в трее с уже готовым окном</p>
-        </div>
-        <div class="pair reveal">
-          <p class="pair__old">Размеры в пикселях, без учёта DPI</p>
-          <p class="pair__new">Per-monitor v2, все размеры в DIP</p>
-        </div>
-        <div class="pair reveal">
-          <p class="pair__old">Индекс монитора считался неверно</p>
-          <p class="pair__new">Сторона панели задач определяется для каждого монитора</p>
-        </div>
-        <div class="pair reveal">
-          <p class="pair__old">Конфиг рядом с .exe, нужны права администратора</p>
-          <p class="pair__new">Конфиг в %APPDATA%, без повышения прав</p>
-        </div>
-        <div class="pair reveal">
-          <p class="pair__old">Переименование группы ломало закрепление</p>
-          <p class="pair__new">Группа опознаётся по постоянному идентификатору</p>
-        </div>
-        <div class="pair reveal">
-          <p class="pair__old">Внутри группы нет поиска</p>
-          <p class="pair__new">Набор текста фильтрует, цифры запускают</p>
-        </div>
+        <a href="https://mindsell.ru/mail/" target="_blank" rel="noopener noreferrer">
+          <img src="assets/mail.png" width="50" height="50" alt="">
+          <h3>MindSell Mail</h3>
+          <p>Все почтовые ящики и&nbsp;календарь в&nbsp;одном окне.</p>
+        </a>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- FAQ: accordion -->
-  <section class="sec sec--alt" id="faq">
-    <div class="wrap">
-      <h2 class="h2">Вопросы</h2>
-
-      <details class="qa">
-        <summary><span>Почему закрепление не в один клик?</span><i class="ph ph-caret-down" aria-hidden="true"></i></summary>
-        <p>
-          Windows 10 и 11 намеренно закрыли API для закрепления на панели задач, а обходные пути через реестр ломаются обновлениями. TaskbarFold готовит правильный ярлык и отдаёт его выделенным в Проводнике. Последнее перетаскивание за вами.
-        </p>
-      </details>
-
-      <details class="qa">
-        <summary><span>Нужны ли права администратора?</span><i class="ph ph-caret-down" aria-hidden="true"></i></summary>
-        <p>
-          Нет. Установщик ставит приложение для текущего пользователя, конфиг лежит в %APPDATA%, повышение прав не запрашивается.
-        </p>
-      </details>
-
-      <details class="qa">
-        <summary><span>Работает ли на Windows 10?</span><i class="ph ph-caret-down" aria-hidden="true"></i></summary>
-        <p>
-          Да, начиная со сборки 1809. Mica и акриловый фон есть только в Windows 11, на Windows 10 используется сплошной цвет с прозрачностью.
-        </p>
-      </details>
-
-      <details class="qa">
-        <summary><span>Интерфейс на русском?</span><i class="ph ph-caret-down" aria-hidden="true"></i></summary>
-        <p>
-          Да. Язык выбирается по языку интерфейса Windows: на русской Windows всё по-русски, на остальных по-английски.
-        </p>
-      </details>
-
-      <details class="qa">
-        <summary><span>Нужно ли ставить .NET?</span><i class="ph ph-caret-down" aria-hidden="true"></i></summary>
-        <p>
-          Нет. Портативная сборка это один самодостаточный исполняемый файл без внешних зависимостей.
-        </p>
-      </details>
-
-      <details class="qa">
-        <summary><span>Собирает ли приложение данные?</span><i class="ph ph-caret-down" aria-hidden="true"></i></summary>
-        <p>
-          Нет. Единственный сетевой запрос это проверка обновлений: небольшой файл с этого сайта, не чаще раза в сутки и никогда не блокирующая интерфейс. Её можно выключить в параметрах.
-        </p>
-      </details>
-    </div>
-  </section>
-
-  <!-- Download -->
-  <section class="cta" id="download">
-    <div class="wrap wrap--narrow cta__in">
-      <h2 class="h2">Скачать TaskbarFold</h2>
-      <p class="sub">Установщик для текущего пользователя или портативный zip. Оба варианта бесплатны.</p>
-      <a class="btn btn--lg" href="https://github.com/stavtime/taskbarfold/releases/latest">
-        <i class="ph ph-download-simple" aria-hidden="true"></i>
-        <span>Скачать</span>
+    <section class="section wrap support" id="support" aria-labelledby="support-title">
+      <svg class="heart" aria-hidden="true"><use href="#heart"/></svg>
+      <h2 id="support-title">Поддержать TaskbarFold</h2>
+      <p>TaskbarFold бесплатный и&nbsp;с&nbsp;открытым кодом. Если приложение пригодилось, поддержи разработку любой суммой.</p>
+      <a class="primary bank" id="donate" href="https://paylink.tbank-online.com/2171febb-1227-4f61-bbef-2fad3534011c" target="_blank" rel="noopener noreferrer">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M2 1h20v11q0 5-5 7.5L12 23l-5-3.5Q2 17 2 12Z"/><path fill="#ffdf43" d="M5 5h14v4l-2-1h-3v8l1 1H9l1-1V8H7L5 9z"/></svg>
+        Поддержать через Т‑Банк
       </a>
-      <p class="specs">
-        <span>0.1.0</span>
-        <span>Windows 10 (1809+) и Windows 11</span>
-        <span>x64</span>
-        <span>Лицензия MIT</span>
-      </p>
-    </div>
-  </section>
+      <small>Сумму можно выбрать на странице банка</small>
+    </section>
+  </main>
 
-</main>
+  <footer class="footer wrap">
+    <div><a class="logo" href="#top"><img src="assets/logo.svg" width="40" height="40" alt="">TaskbarFold</a><small>Windows 10 / 11 · x64</small></div>
+    <a href="https://github.com/stavtime/taskbarfold">GitHub</a>
+    <a href="#privacy">Статистика</a>
+    <a href="https://github.com/stavtime/taskbarfold/issues">Сообщить об ошибке</a>
+    <a href="https://github.com/stavtime/taskbarfold/blob/main/LICENSE">Лицензия MIT</a>
+    <a href="en/" hreflang="en" lang="en">English</a>
+    <button type="button" id="theme" hidden></button>
+  </footer>
 
-<footer class="foot">
-  <div class="wrap foot__in">
-    <a class="brand" href="#top">
-      <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-        <rect x="1" y="1" width="30" height="30" rx="9" class="brand__plate"/>
-        <rect x="8"  y="8"  width="6.5" height="6.5" rx="2.2" class="brand__dot"/>
-        <rect x="17.5" y="8"  width="6.5" height="6.5" rx="2.2" class="brand__dot"/>
-        <rect x="8"  y="17.5" width="6.5" height="6.5" rx="2.2" class="brand__dot"/>
-        <rect x="17.5" y="17.5" width="6.5" height="6.5" rx="2.2" class="brand__dot brand__dot--lit"/>
-      </svg>
-      <span class="brand__name">TaskbarFold</span>
-    </a>
-    <nav class="foot__links" aria-label="Ссылки">
-      <a href="en/" hreflang="en" lang="en">English</a>
-      <a href="https://github.com/stavtime/taskbarfold">GitHub</a>
-      <a href="https://github.com/stavtime/taskbarfold/releases">Релизы</a>
-      <a href="https://github.com/stavtime/taskbarfold/issues">Сообщить об ошибке</a>
-      <a href="https://github.com/stavtime/taskbarfold/blob/main/LICENSE">Лицензия MIT</a>
-    </nav>
-  </div>
-</footer>
-
+  <dialog aria-labelledby="guide-title">
+    <form method="dialog"><button class="close" aria-label="Закрыть" autofocus>×</button></form>
+  </dialog>
 </body>
 </html>

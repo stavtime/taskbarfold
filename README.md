@@ -1,5 +1,7 @@
 # TaskbarFold
 
+[Русский сайт](https://taskbarfold.duckapps.ru/) · [Interactive demo](https://taskbarfold.duckapps.ru/en/) · [Download](https://github.com/stavtime/taskbarfold/releases/latest) · [Support development](https://taskbarfold.duckapps.ru/en/#support)
+
 Group shortcuts on the Windows 10 and 11 taskbar. Click a pinned group to see its
 apps in a compact flyout. Click an icon to launch the app and close the flyout.
 
@@ -197,17 +199,14 @@ A build carrying the wrong number would report an update to itself for ever.
 git tag v0.2.0 && git push origin v0.2.0
 ```
 
-That builds the artifacts and creates the GitHub release. Publishing the release then
-triggers `publish-feed`, which writes `latest.json` to the site over SSH and reads it
-back over the public URL to confirm users will actually receive it.
+After CI creates the GitHub release, verify both downloads and update the
+[landing pages and checksums](ops/README.md). Check the live feed separately.
+Releases created with the workflow's default token can leave the feed unchanged.
 
-**Announcing is a separate act from releasing.** Until `latest.json` changes, nobody is
-told anything — which is what makes it possible to publish a release quietly, add the
-announcement later, and retract it if the release turns out to be bad. To retract, run
-the **Publish update feed** workflow manually with the previous version number: existing
-installations go back to seeing themselves as current.
-
-The manual run also takes an optional one-line note, which appears in the notification.
+To announce the build, deploy `docs/latest.json` to the feed directory or run
+**Publish update feed** with the version and an optional one-line note if SSH secrets
+are configured. Verify the version and link at [latest.json](https://taskbarfold.duckapps.ru/latest.json).
+To retract an announcement, publish the previous version in the feed.
 
 Required repository secrets:
 

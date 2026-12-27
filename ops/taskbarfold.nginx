@@ -1,0 +1,41 @@
+server {
+    listen 80;
+    listen [::]:80;
+    server_name taskbarfold.duckapps.ru;
+
+    location ^~ /.well-known/acme-challenge/ {
+        root /var/www/taskbarfold/acme;
+        default_type text/plain;
+        try_files $uri =404;
+    }
+
+    location / { return 301 https://taskbarfold.duckapps.ru$request_uri; }
+}
+
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    server_name taskbarfold.duckapps.ru;
+
+    ssl_certificate /etc/letsencrypt/live/taskbarfold.duckapps.ru/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/taskbarfold.duckapps.ru/privkey.pem;
+    include /etc/letsencrypt/options-ssl-nginx.conf;
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
+
+    root /var/www/taskbarfold/current;
+    index index.html;
+    charset utf-8;
+    expires -1;
+    add_header X-Content-Type-Options nosniff always;
+    add_header Referrer-Policy strict-origin-when-cross-origin always;
+    add_header Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'" always;
+
+    # Keep the update channel and already distributed builds independent of site releases.
+    location = /latest.json { root /var/www/taskbarfold/feed; }
+    location ^~ /downloads/ {
+        root /var/www/taskbarfold;
+        expires 30d;
+        try_files $uri =404;
+    }
+    location / { try_files $uri $uri/ =404; }
+}

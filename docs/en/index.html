@@ -1,379 +1,274 @@
-﻿<!doctype html>
-<html lang="en" data-theme="dark">
+<!doctype html>
+<html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TaskbarFold: folders for the Windows taskbar</title>
-<meta name="description" content="A free, open-source utility for Windows 10 and 11. Click a pinned group and get a compact flyout of application icons, like folders on a phone.">
-<meta name="color-scheme" content="dark light">
-
-<link rel="canonical" href="https://taskbarfold.duckapps.ru/en/">
-<link rel="alternate" hreflang="ru" href="https://taskbarfold.duckapps.ru/">
-<link rel="alternate" hreflang="en" href="https://taskbarfold.duckapps.ru/en/">
-<link rel="alternate" hreflang="x-default" href="https://taskbarfold.duckapps.ru/en/">
-
-<meta property="og:type" content="website">
-<meta property="og:locale" content="en_US">
-<meta property="og:title" content="TaskbarFold: folders for the Windows taskbar">
-<meta property="og:description" content="Free and open source. Four groups on the taskbar instead of thirty icons.">
-<meta property="og:url" content="https://taskbarfold.duckapps.ru/en/">
-<meta property="og:image" content="https://taskbarfold.duckapps.ru/screenshots/flyout-en.png">
-<meta name="twitter:card" content="summary_large_image">
-
-<link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../assets/icons.css">
-<link rel="stylesheet" href="../assets/site.css">
-<script src="../assets/site.js" defer></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08081b">
+  <title>TaskbarFold — taskbar groups for Windows 10 and 11</title>
+  <meta name="description" content="Group app shortcuts on your Windows taskbar. Try the interactive demo, then get the free installer or portable ZIP for Windows 10 and 11.">
+  <link rel="canonical" href="https://taskbarfold.duckapps.ru/en/">
+  <link rel="alternate" hreflang="ru" href="https://taskbarfold.duckapps.ru/">
+  <link rel="alternate" hreflang="en" href="https://taskbarfold.duckapps.ru/en/">
+  <link rel="alternate" hreflang="x-default" href="https://taskbarfold.duckapps.ru/en/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="TaskbarFold — shortcut groups for your Windows taskbar">
+  <meta property="og:description" content="One group for work, one for design, one for play. Free for Windows 10 and 11.">
+  <meta property="og:url" content="https://taskbarfold.duckapps.ru/en/">
+  <meta property="og:image" content="https://taskbarfold.duckapps.ru/assets/preview-en.png">
+  <meta property="og:image:alt" content="The Work group with eight shortcuts above the Windows taskbar">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+  <link rel="preload" href="../assets/city.png" as="image">
+  <link rel="stylesheet" href="../assets/site.css">
+  <link rel="stylesheet" href="../assets/demo.css">
+  <script defer src="../assets/site.js"></script>
+  <script defer src="../assets/demo.js"></script>
 </head>
-
 <body>
-<a class="skip" href="#main">Skip to content</a>
+  <a href="#main" class="skip">Skip to content</a>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="heart" viewBox="0 0 17 15">
+      <path fill="#c42a77" d="M2 1h5v2h3V1h5v2h2v6h-2v2h-2v2H6v-2H4V9H2V3h2z"/>
+      <path fill="#ff629e" d="M2 0h5v2h3V0h5v2h2v5h-2v2h-2v2H6v-2H4V7H0V2h2zM6 11h5v2H6z"/>
+      <path fill="#ffe2ec" d="M2 3h2V2h2v2H4v2H2z"/>
+      <path fill="#f83f83" d="M13 5h2v2h-2v2h-2v2H8V9h2V7h3z"/>
+    </symbol>
+    <symbol id="save" viewBox="0 0 24 24">
+      <path d="M12 3v12m-5-5 5 5 5-5M3 15v3a3 3 0 0 0 3 3h12a3 3 0 0 0 3-3v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="windows" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M1 1h10.3v10.3H1zm11.7 0H23v10.3H12.7zM1 12.7h10.3V23H1zm11.7 0H23V23H12.7z"/>
+    </symbol>
+    <symbol id="github" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.82-.26.82-.58v-2.24c-3.34.73-4.04-1.42-4.04-1.42-.55-1.38-1.34-1.75-1.34-1.75-1.09-.75.08-.73.08-.73 1.21.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5.99.1-.78.42-1.31.76-1.61-2.66-.3-5.46-1.33-5.46-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.24 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.8 5.62-5.47 5.92.43.37.81 1.1.81 2.22v3.31c0 .32.22.69.83.58A12 12 0 0 0 12 .5Z"/>
+    </symbol>
+    <symbol id="search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+      <circle cx="10" cy="10" r="7"/><path d="m15.5 15.5 6 6"/>
+    </symbol>
+    <symbol id="zip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+      <path d="M3 8h18v13H3zM2 3h20v5H2zM10 12h4" stroke-linecap="round"/>
+    </symbol>
+  </svg>
 
-<header class="nav" id="top">
-  <div class="nav__in">
-    <a class="brand" href="#top">
-      <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-        <rect x="1" y="1" width="30" height="30" rx="9" class="brand__plate"/>
-        <rect x="8"  y="8"  width="6.5" height="6.5" rx="2.2" class="brand__dot"/>
-        <rect x="17.5" y="8"  width="6.5" height="6.5" rx="2.2" class="brand__dot"/>
-        <rect x="8"  y="17.5" width="6.5" height="6.5" rx="2.2" class="brand__dot"/>
-        <rect x="17.5" y="17.5" width="6.5" height="6.5" rx="2.2" class="brand__dot brand__dot--lit"/>
-      </svg>
-      <span class="brand__name">TaskbarFold</span>
-    </a>
+  <div id="top" class="scene">
+    <div class="sky" aria-hidden="true"></div>
+    <header class="header wrap">
+      <a class="logo" href="#top"><img src="../assets/logo.svg" width="40" height="40" alt="">TaskbarFold</a>
+      <nav id="nav" aria-label="Main navigation">
+        <a href="#features">Features</a>
+        <a href="#how" data-guide>Get started</a>
+        <a href="#download">Download</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="utilities">
+        <a class="language" href="../" lang="ru" hreflang="ru" aria-label="По-русски">RU</a>
+        <a class="repo" href="#support" aria-label="Support TaskbarFold"><svg aria-hidden="true"><use href="#heart"/></svg>Support</a>
+        <button hidden type="button" class="menu-toggle" aria-label="Menu" aria-controls="nav" aria-expanded="false"><span></span><span></span></button>
+      </div>
+    </header>
+    <section class="hero wrap" aria-labelledby="headline" id="main">
+      <div class="intro">
+        <a class="release" href="#download"><i></i>Version 1.1.0</a>
+        <h1 id="headline">App groups on<br><span>your taskbar</span></h1>
+        <p>Group your shortcuts with TaskbarFold. One click opens a group, the next launches the app you need.</p>
+        <div class="actions">
+          <a class="primary" href="#download"><svg aria-hidden="true"><use href="#save"/></svg>Download for free</a>
+          <span class="platform"><svg aria-hidden="true"><use href="#windows"/></svg>Windows 10 / 11</span>
+        </div>
+      </div>
 
-    <nav class="nav__links" aria-label="Sections">
-      <a href="#why">Why</a>
-      <a href="#features">Features</a>
-      <a href="#how">How it works</a>
-      <a href="#free">Free</a>
-      <a href="#faq">FAQ</a>
-    </nav>
-
-    <div class="nav__act">
-      <a class="iconbtn" href="../" hreflang="ru" lang="ru" aria-label="Читать эту страницу по-русски">RU</a>
-      <button class="iconbtn" id="theme" type="button" aria-label="Switch theme">
-        <i class="ph ph-moon" aria-hidden="true"></i>
-      </button>
-      <a class="iconbtn iconbtn--gh" href="https://github.com/stavtime/taskbarfold" aria-label="GitHub">
-        <i class="ph ph-github-logo" aria-hidden="true"></i>
-      </a>
-      <a class="btn btn--sm" href="https://github.com/stavtime/taskbarfold/releases/latest">Download</a>
-    </div>
+      <div class="showcase" aria-label="Interactive TaskbarFold demo" role="group" data-nosnippet>
+        <noscript><img class="demo-still" src="../screenshots/flyout-en.png" width="502" height="343" alt="The Utilities group with eight shortcuts"></noscript>
+        <div id="demo" hidden>
+          <div class="stage">
+            <div class="flyout">
+              <div class="flyout-head">
+                <strong id="group-name"></strong>
+                <label class="search"><svg aria-hidden="true"><use href="#search"/></svg>
+                  <input type="search" autocomplete="off" spellcheck="false" placeholder="Search" aria-label="Search this group">
+                </label>
+              </div>
+              <div class="shortcuts" role="group" aria-labelledby="group-name"></div>
+              <p class="no-results" hidden>No results</p>
+            </div>
+            <div class="feedback" role="status"></div>
+          </div>
+          <div class="taskbar" role="group" aria-label="Taskbar groups">
+            <svg class="start" aria-hidden="true"><use href="#windows"/></svg>
+            <div class="group-buttons"></div>
+            <div class="tray" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 8a16 16 0 0 1 20 0M5 12a11 11 0 0 1 14 0M8.5 16a6 6 0 0 1 7 0"/><circle cx="12" cy="19" r="1"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 9h4l6-5v16l-6-5H2zM15 8q4 4 0 8M18 5q7 7 0 14"/></svg>
+              <time></time>
+            </div>
+          </div>
+          <div class="themes">
+            <span class="hint" aria-hidden="true">Try a color<svg viewBox="0 0 64 30" fill="none"><path d="M2 4C8 24 32 32 59 13M49 11l11 1-4 11" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg></span>
+            <div class="swatches" role="group" aria-label="Group color"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <a href="#features" class="down" aria-label="Explore features"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="m5 10 9 9 9-9" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/></svg></a>
   </div>
-</header>
 
-<main id="main">
+  <main>
+    <section class="features wrap section" id="features" aria-labelledby="features-title">
+      <h2 id="features-title">What <span>TaskbarFold</span> can do</h2>
+      <div class="feature-grid">
+        <article>
+          <img class="pixel app-mark" src="../assets/logo.svg" width="56" height="56" alt="">
+          <h3>A group for each task</h3>
+          <p>Put your editor, browser and chats in a Work group. They take up just one spot on the taskbar. Drag icons to reorder them.</p>
+        </article>
+        <article>
+          <svg class="pixel" viewBox="0 0 28 24" aria-hidden="true">
+            <path fill="#564fd9" d="M0 5h2V3h24v2h2v16h-2v2H2v-2H0z"/>
+            <path fill="#aba9ff" d="M0 2h2V0h24v2h2v16h-2v2H2v-2H0z"/>
+            <path fill="#493773" d="M3 4h4v4H3zm6 0h4v4H9zm6 0h4v4h-4zm6 0h4v4h-4zM3 10h4v5H3zm6 0h16v5H9z"/>
+            <path fill="#aafaff" d="M3 3h4v3H3zm6 0h4v3H9zm6 0h4v3h-4zm6 0h4v3h-4zM3 9h4v4H3zm6 0h16v4H9z"/>
+          </svg>
+          <h3>Keyboard shortcuts</h3>
+          <p>Open a group and press a number from 1 to 9. For longer lists, type part of the app name and press Enter.</p>
+        </article>
+        <article>
+          <svg class="pixel" viewBox="0 0 28 24" aria-hidden="true">
+            <path fill="#bf438e" d="M0 4h2V2h10v2h2v10H4v-2H0zm16 0h2V2h8v2h2v8h-2v2H16zM1 15h11v9H3v-2H1zm15 0h11v7h-2v2h-9z"/>
+            <path fill="#ff83bd" d="M0 2h2V0h8v2h2v8h-2v1H2V9H0z"/><path fill="#9b88ff" d="M16 2h2V0h8v2h2v7h-2v2h-8V9h-2z"/>
+            <path fill="#64d8fd" d="M0 15h2v-2h8v2h2v5h-2v2H2v-2H0z"/><path fill="#ffb559" d="M16 15h2v-2h8v2h2v5h-2v2h-8v-2h-2z"/>
+            <path fill="#ffffffb3" d="M2 2h5v2H2zm16 0h5v2h-5zM2 15h5v2H2zm16 0h5v2h-5z"/>
+          </svg>
+          <h3>Custom icons and colors</h3>
+          <p>Pick a color, add an emoji or use your own image. Adjust the opacity and number of columns for each group.</p>
+          <a class="text-link" data-guide href="#how">See the settings <span aria-hidden="true">↗</span></a>
+        </article>
+      </div>
+    </section>
 
-  <!-- Hero: asymmetric split -->
-  <section class="hero">
-    <div class="wrap hero__grid">
-      <div class="hero__copy">
-        <p class="eyebrow">Free and open source</p>
-        <h1 class="display">Folders for the Windows taskbar</h1>
-        <p class="lead">
-          One click on a group opens a compact panel of application icons. Four groups instead of thirty pinned shortcuts.
-        </p>
-        <div class="row">
-          <a class="btn btn--lg" href="https://github.com/stavtime/taskbarfold/releases/latest">
-            <i class="ph ph-download-simple" aria-hidden="true"></i>
-            <span>Download</span>
-          </a>
-          <a class="btn btn--ghost btn--lg" href="https://github.com/stavtime/taskbarfold">
-            <i class="ph ph-github-logo" aria-hidden="true"></i>
-            <span>GitHub</span>
-          </a>
+    <section id="how" class="guide wrap" aria-labelledby="guide-title">
+      <h2 id="guide-title">Your first group in three steps</h2>
+      <ol>
+        <li>Click “+” next to Groups. Give the group a name and choose an icon.</li>
+        <li>Drag shortcuts from File Explorer or double-click an app in the list of installed applications.</li>
+        <li>Click “Pin to taskbar”. File Explorer will highlight your new shortcut. Drag it onto the taskbar.</li>
+      </ol>
+      <img src="../screenshots/settings-en.png" loading="lazy" width="1166" height="933" alt="Utilities group settings in TaskbarFold">
+    </section>
+
+    <section class="wrap section downloads" id="download" aria-labelledby="get-title">
+      <div>
+        <h2 id="get-title">Download <span>TaskbarFold</span></h2>
+        <p>Windows 10 (1809+) and Windows 11 · x64</p>
+        <div class="choices" role="group" aria-label="Choose a download" hidden>
+          <button type="button" aria-pressed="true" aria-controls="installer"><svg aria-hidden="true"><use href="#windows"/></svg>Installer</button>
+          <button type="button" aria-pressed="false" aria-controls="portable"><svg aria-hidden="true"><use href="#zip"/></svg>Portable</button>
         </div>
+        <a href="https://github.com/stavtime/taskbarfold/releases/tag/v1.1.0" class="text-link">What’s new in 1.1.0 ↗</a><br>
+        <a href="#how" data-guide class="text-link">How to create your first group <span aria-hidden="true">↗</span></a>
       </div>
-
-      <figure class="hero__shot shot">
-        <img src="../screenshots/flyout-en.png" width="506" height="343"
-             alt="The TaskbarFold flyout showing a grid of application icons"
-             data-slot="screenshots/flyout-en.png" data-size="1280 x 720">
-      </figure>
-    </div>
-  </section>
-
-  <!-- Why: full-bleed statement band -->
-  <section class="band" id="why">
-    <div class="wrap">
-      <h2 class="h2 band__title">The taskbar runs out at the fifteenth icon</h2>
-      <p class="band__body">
-        Windows cannot group pinned shortcuts. There are no folders and no nesting. Past a dozen icons the row turns into a pile you scan instead of read.
-      </p>
-
-      <div class="band__pair">
-        <figure class="shot shot--wide">
-          <img src="../screenshots/taskbar-before.png" width="1200" height="200"
-               alt="A taskbar crowded with individual pinned icons"
-               data-slot="screenshots/taskbar-before.png" data-size="1200 x 200">
-          <figcaption>Without TaskbarFold</figcaption>
-        </figure>
-        <figure class="shot shot--wide">
-          <img src="../screenshots/taskbar-after.png" width="1200" height="200"
-               alt="The same taskbar with four TaskbarFold groups"
-               data-slot="screenshots/taskbar-after.png" data-size="1200 x 200">
-          <figcaption>With TaskbarFold</figcaption>
-        </figure>
-      </div>
-    </div>
-  </section>
-
-  <!-- Features: bento -->
-  <section class="sec" id="features">
-    <div class="wrap">
-      <h2 class="h2 reveal">Built for the way the taskbar is actually used</h2>
-
-      <div class="bento">
-        <article class="cell cell--hero reveal">
-          <div class="cell__text">
-            <h3>Opens instantly</h3>
-            <p>
-              A tray process keeps every group window built and warm. Clicking a group shows it. It does not start a new process.
-            </p>
-          </div>
-          <div class="cell__shot shot">
-            <img src="../screenshots/search.png" width="900" height="640"
-                 alt="Typing filters the icons inside a group"
-                 data-slot="screenshots/search.png" data-size="900 x 640">
-          </div>
+      <div class="instructions" aria-live="polite">
+        <article id="installer">
+          <h3>Install for your Windows account</h3>
+          <ol>
+            <li>Download and run the installer. You don’t need administrator privileges.</li>
+            <li>Follow the steps in the setup wizard.</li>
+            <li>Open TaskbarFold from Start and click “+” next to Groups.</li>
+          </ol>
+          <a class="primary" href="https://github.com/stavtime/taskbarfold/releases/download/v1.1.0/TaskbarFold-1.1.0-setup.exe" download><svg aria-hidden="true"><use href="#save"/></svg>Download installer</a>
+          <small>EXE · 50.3 MB · Version 1.1.0</small>
         </article>
-
-        <article class="cell reveal">
-          <i class="ph ph-keyboard cell__icon" aria-hidden="true"></i>
-          <h3>Keyboard first</h3>
-          <p>Type to filter the group, press a digit to launch by position.</p>
-          <p class="keys" aria-hidden="true">
-            <kbd>A-Z</kbd><kbd>1-9</kbd><kbd>&uarr;</kbd><kbd>&darr;</kbd><kbd>Enter</kbd><kbd>Esc</kbd>
-          </p>
-        </article>
-
-        <article class="cell cell--tint reveal">
-          <i class="ph ph-monitor cell__icon" aria-hidden="true"></i>
-          <h3>Right monitor, right edge</h3>
-          <p>
-            Per-monitor v2 DPI. The panel snaps to the taskbar of the screen holding the cursor, auto-hide included.
-          </p>
-        </article>
-
-        <article class="cell reveal">
-          <i class="ph ph-storefront cell__icon" aria-hidden="true"></i>
-          <h3>Store apps too</h3>
-          <p>
-            Packaged applications are listed with their AppUserModelIDs and launched through the shell.
-          </p>
-        </article>
-
-        <article class="cell reveal">
-          <div class="swatch" aria-hidden="true"><span></span><span></span></div>
-          <h3>Light and dark</h3>
-          <p>
-            Follows the Windows setting by default. On Windows 11 the settings window sits on Mica and the flyout on acrylic.
-          </p>
-        </article>
-
-        <article class="cell reveal">
-          <i class="ph ph-arrows-clockwise cell__icon" aria-hidden="true"></i>
-          <h3>Broken shortcuts heal</h3>
-          <p>
-            A moved application is searched for by file name and rebound, instead of leaving a dead icon behind.
-          </p>
+        <article id="portable">
+          <h3>Run without installing</h3>
+          <ol>
+            <li>Download the ZIP and extract everything to a single folder.</li>
+            <li>Run <b>TaskbarFold.exe</b> from that folder.</li>
+            <li>Keep <b>TaskbarFold.Launcher.exe</b> beside the main app. It opens pinned groups.</li>
+          </ol>
+          <a class="primary" href="https://github.com/stavtime/taskbarfold/releases/download/v1.1.0/TaskbarFold-portable-win-x64.zip" download><svg aria-hidden="true"><use href="#save"/></svg>Download ZIP</a>
+          <small>ZIP · 68.7 MB · Version 1.1.0</small>
         </article>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- How it works: sticky visual + rail -->
-  <section class="sec sec--alt" id="how">
-    <div class="wrap how">
-      <div class="how__vis">
-        <figure class="shot">
-          <img src="../screenshots/settings-en.png" width="1166" height="933"
-               alt="The TaskbarFold settings window"
-               data-slot="screenshots/settings-en.png" data-size="1280 x 860">
-        </figure>
+    <section class="section faq wrap" id="faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Frequently asked questions</h2>
+      <div>
+        <details>
+          <summary>How do I launch an app from a group?</summary>
+          <p>Click a pinned group, then click the app icon. The group closes as the app launches. The demo on this page only simulates a launch.</p>
+        </details>
+        <details>
+          <summary>Why do I have to drag the shortcut myself?</summary>
+          <p>Windows needs you to complete the pinning step. TaskbarFold creates and selects the shortcut in File Explorer. Drag it onto the taskbar or right-click it and choose “Pin to taskbar”.</p>
+        </details>
+        <details>
+          <summary>Can I add Microsoft Store apps?</summary>
+          <p>Yes. Find the app in the list of installed applications in the group settings and double-click it.</p>
+        </details>
+        <details>
+          <summary>Do I need to install .NET separately?</summary>
+          <p>No. The .NET runtime is included. If you use the portable ZIP, extract all the files to the same folder and keep them together.</p>
+        </details>
+        <details>
+          <summary>Which languages are supported?</summary>
+          <p>TaskbarFold uses Russian when the Windows display language is Russian, and English otherwise.</p>
+        </details>
+        <details>
+          <summary>Where is my data stored?</summary>
+          <p>Groups and settings are stored locally in <code>%APPDATA%\TaskbarFold</code>. You can turn off automatic update checks in Preferences.</p>
+        </details>
+        <details id="privacy">
+          <summary>What does usage reporting include?</summary>
+          <p>Usage reporting stays off until you opt in. You can turn it off in Preferences. This removes the local installation ID and stops reporting.</p>
+          <p>If you opt in, TaskbarFold sends mindsell.ru the app version, installation type, random installation and session IDs, packet number and feature counts such as group opens and searches. It signals about once a minute while running. App names, file paths and search terms stay on your computer.</p>
+          <p>The server retains hashed session IDs for 24 hours and hashed installation IDs for 90 days after the last signal. Separate daily summaries cover 90 days. Cleanup runs hourly. GitHub counts downloads separately.</p>
+        </details>
       </div>
+    </section>
 
-      <div class="how__rail">
-        <h2 class="h2">From install to a pinned group</h2>
-
-        <div class="step reveal">
-          <h3>Create a group</h3>
-          <p>
-            Give it a name, a colour and a column count. The group keeps a permanent id, so renaming it later never breaks the pin.
-          </p>
-        </div>
-
-        <div class="step reveal">
-          <h3>Add shortcuts</h3>
-          <p>
-            Drag them in from Explorer, pick a file, or double-click an entry in the list of installed applications.
-          </p>
-        </div>
-
-        <div class="step reveal">
-          <h3>Pin it</h3>
-          <p>
-            One button writes the shortcut and opens Explorer with it selected. Drag it onto the taskbar and the group is live.
-          </p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Free: tinted full-bleed band -->
-  <section class="free" id="free">
-    <div class="wrap free__in">
-      <p class="eyebrow">Price</p>
-      <h2 class="display display--sm">Free, and staying free</h2>
-
-      <ul class="facts">
-        <li>No ads</li>
-        <li>No telemetry</li>
-        <li>No account</li>
-        <li>No paid tier</li>
-      </ul>
-
-      <p class="free__note">
-        The source is published under the MIT licence: read it, build it, change it, ship your own copy.
-      </p>
-      <p class="row">
-        <a class="btn btn--lg" href="https://github.com/stavtime/taskbarfold/releases/latest">
-          <i class="ph ph-download-simple" aria-hidden="true"></i>
-          <span>Download</span>
+    <section class="wrap related" id="more" aria-labelledby="more-title">
+      <h2 id="more-title">More apps from <span>MindSell</span></h2>
+      <div class="other-apps">
+        <a href="https://mindsell.ru/ritm/" target="_blank" rel="noopener noreferrer">
+          <img src="../assets/ritm.png" width="50" height="50" alt="">
+          <h3>Ritm</h3>
+          <p>A Yandex Music player with Winamp-style skins.</p>
         </a>
-        <a class="link" href="https://github.com/stavtime/taskbarfold/blob/main/LICENSE">Read the licence</a>
-      </p>
-    </div>
-  </section>
-
-  <!-- Comparison: paired rows -->
-  <section class="sec" id="compare">
-    <div class="wrap">
-      <h2 class="h2">What changed since taskbar-groups</h2>
-      <p class="sub">
-        The open-source project that solved this first was abandoned in January 2021, on a framework older than Windows 11. TaskbarFold is a fresh implementation of the same idea.
-      </p>
-
-      <div class="pairs">
-        <div class="pair reveal">
-          <p class="pair__old">A cold process start on every click</p>
-          <p class="pair__new">A tray resident with the window already built</p>
-        </div>
-        <div class="pair reveal">
-          <p class="pair__old">Sizes in raw pixels, no DPI awareness</p>
-          <p class="pair__new">Per-monitor v2, every size in DIP</p>
-        </div>
-        <div class="pair reveal">
-          <p class="pair__old">The monitor index was computed incorrectly</p>
-          <p class="pair__new">The taskbar edge is derived per monitor</p>
-        </div>
-        <div class="pair reveal">
-          <p class="pair__old">Config next to the .exe, needs elevation</p>
-          <p class="pair__new">Config in %APPDATA%, never elevated</p>
-        </div>
-        <div class="pair reveal">
-          <p class="pair__old">Renaming a group broke its pin</p>
-          <p class="pair__new">A group is identified by a permanent id</p>
-        </div>
-        <div class="pair reveal">
-          <p class="pair__old">No search inside a group</p>
-          <p class="pair__new">Type to filter, digits to launch</p>
-        </div>
+        <a href="https://mindsell.ru/mail/" target="_blank" rel="noopener noreferrer">
+          <img src="../assets/mail.png" width="50" height="50" alt="">
+          <h3>MindSell Mail</h3>
+          <p>All your inboxes and calendar in one window.</p>
+        </a>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- FAQ: accordion -->
-  <section class="sec sec--alt" id="faq">
-    <div class="wrap">
-      <h2 class="h2">Questions</h2>
-
-      <details class="qa">
-        <summary><span>Why is pinning not a single click?</span><i class="ph ph-caret-down" aria-hidden="true"></i></summary>
-        <p>
-          Windows 10 and 11 deliberately removed the API for pinning to the taskbar, and the registry workarounds break with feature updates. TaskbarFold prepares the shortcut correctly and hands it to you selected in Explorer. The last drag is yours.
-        </p>
-      </details>
-
-      <details class="qa">
-        <summary><span>Does it need administrator rights?</span><i class="ph ph-caret-down" aria-hidden="true"></i></summary>
-        <p>
-          No. The installer is per-user, the configuration lives in %APPDATA%, and the application never asks for elevation.
-        </p>
-      </details>
-
-      <details class="qa">
-        <summary><span>Does it work on Windows 10?</span><i class="ph ph-caret-down" aria-hidden="true"></i></summary>
-        <p>
-          Yes, from build 1809. Mica and the acrylic backdrop are Windows 11 features; on Windows 10 the panel uses a solid colour with opacity instead.
-        </p>
-      </details>
-
-      <details class="qa">
-        <summary><span>Which languages does it speak?</span><i class="ph ph-caret-down" aria-hidden="true"></i></summary>
-        <p>
-          English and Russian. It follows the Windows display language: Russian on a Russian Windows, English everywhere else.
-        </p>
-      </details>
-
-      <details class="qa">
-        <summary><span>Do I need to install .NET?</span><i class="ph ph-caret-down" aria-hidden="true"></i></summary>
-        <p>
-          No. The portable build is a single self-contained executable with no runtime prerequisite.
-        </p>
-      </details>
-
-      <details class="qa">
-        <summary><span>Does it collect any data?</span><i class="ph ph-caret-down" aria-hidden="true"></i></summary>
-        <p>
-          No. The only network request is an update check that reads a small file from this site, made at most once a day and never on the UI path. It can be turned off in Preferences.
-        </p>
-      </details>
-    </div>
-  </section>
-
-  <!-- Download -->
-  <section class="cta" id="download">
-    <div class="wrap wrap--narrow cta__in">
-      <h2 class="h2">Download TaskbarFold</h2>
-      <p class="sub">A per-user installer or a portable zip. Both are free.</p>
-      <a class="btn btn--lg" href="https://github.com/stavtime/taskbarfold/releases/latest">
-        <i class="ph ph-download-simple" aria-hidden="true"></i>
-        <span>Download</span>
+    <section class="section wrap support" id="support" aria-labelledby="support-title">
+      <svg class="heart" aria-hidden="true"><use href="#heart"/></svg>
+      <h2 id="support-title">Support TaskbarFold</h2>
+      <p>TaskbarFold is free and open source. If you find it useful, you can support development with a donation.</p>
+      <a class="primary bank" id="donate" href="https://paylink.tbank-online.com/2171febb-1227-4f61-bbef-2fad3534011c" target="_blank" rel="noopener noreferrer">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M2 1h20v11q0 5-5 7.5L12 23l-5-3.5Q2 17 2 12Z"/><path fill="#ffdf43" d="M5 5h14v4l-2-1h-3v8l1 1H9l1-1V8H7L5 9z"/></svg>
+        Donate via T‑Bank
       </a>
-      <p class="specs">
-        <span>0.1.0</span>
-        <span>Windows 10 (1809+) and Windows 11</span>
-        <span>x64</span>
-        <span>MIT licence</span>
-      </p>
-    </div>
-  </section>
+      <small>Choose the amount on the bank’s page</small>
+    </section>
+  </main>
 
-</main>
+  <footer class="footer wrap">
+    <div><a class="logo" href="#top"><img src="../assets/logo.svg" width="40" height="40" alt="">TaskbarFold</a><small>Windows 10 / 11 · x64</small></div>
+    <a href="https://github.com/stavtime/taskbarfold">GitHub</a>
+    <a href="#privacy">Usage data</a>
+    <a href="https://github.com/stavtime/taskbarfold/issues">Report an issue</a>
+    <a href="https://github.com/stavtime/taskbarfold/blob/main/LICENSE">MIT license</a>
+    <a href="../" hreflang="ru" lang="ru">По-русски</a>
+    <button type="button" id="theme" hidden></button>
+  </footer>
 
-<footer class="foot">
-  <div class="wrap foot__in">
-    <a class="brand" href="#top">
-      <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-        <rect x="1" y="1" width="30" height="30" rx="9" class="brand__plate"/>
-        <rect x="8"  y="8"  width="6.5" height="6.5" rx="2.2" class="brand__dot"/>
-        <rect x="17.5" y="8"  width="6.5" height="6.5" rx="2.2" class="brand__dot"/>
-        <rect x="8"  y="17.5" width="6.5" height="6.5" rx="2.2" class="brand__dot"/>
-        <rect x="17.5" y="17.5" width="6.5" height="6.5" rx="2.2" class="brand__dot brand__dot--lit"/>
-      </svg>
-      <span class="brand__name">TaskbarFold</span>
-    </a>
-    <nav class="foot__links" aria-label="Links">
-      <a href="../" hreflang="ru" lang="ru">Русский</a>
-      <a href="https://github.com/stavtime/taskbarfold">GitHub</a>
-      <a href="https://github.com/stavtime/taskbarfold/releases">Releases</a>
-      <a href="https://github.com/stavtime/taskbarfold/issues">Report a bug</a>
-      <a href="https://github.com/stavtime/taskbarfold/blob/main/LICENSE">MIT licence</a>
-    </nav>
-  </div>
-</footer>
-
+  <dialog aria-labelledby="guide-title">
+    <form method="dialog"><button class="close" aria-label="Close" autofocus>×</button></form>
+  </dialog>
 </body>
 </html>
