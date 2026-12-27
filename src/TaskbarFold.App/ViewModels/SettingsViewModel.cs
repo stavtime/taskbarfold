@@ -150,6 +150,42 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     // -- Application-wide preferences ------------------------------------------------
 
+    // Consent belongs to this Windows profile. Loading or importing a groups document
+    // must never enable statistics. Only explicit button actions change this state.
+    public bool NeedsUsageDecision => UsageStats.Current.Consent is null;
+
+    public bool ShareUsageStatistics
+    {
+        get => UsageStats.Current.Consent == true;
+        set => SetUsageConsent(value);
+    }
+
+    [RelayCommand]
+    private void AllowUsage() => SetUsageConsent(true);
+
+    [RelayCommand]
+    private void DeclineUsage() => SetUsageConsent(false);
+
+    private void SetUsageConsent(bool enabled)
+    {
+        UsageStats.Current.SetConsent(enabled);
+        OnPropertyChanged(nameof(NeedsUsageDecision));
+        OnPropertyChanged(nameof(ShareUsageStatistics));
+        if (UsageStats.Current.Consent != enabled)
+        {
+            StatusMessage = Text.UsageSaveFailed;
+        }
+        else if (StatusMessage == Text.UsageSaveFailed)
+        {
+            StatusMessage = null;
+        }
+    }
+
+    [RelayCommand]
+    private static void OpenUsageDetails() => AppHost.OpenUrl(Text.IsRussian
+        ? "https://taskbarfold.duckapps.ru/#privacy"
+        : "https://taskbarfold.duckapps.ru/en/#privacy");
+
     public AppTheme Theme
     {
         get => _document.Settings.Theme;
@@ -162,7 +198,7 @@ public sealed partial class SettingsViewModel : ObservableObject
 
             _document.Settings.Theme = value;
             OnPropertyChanged();
-            Save();
+            Save(UsageEvent.Theme);
         }
     }
 
@@ -284,7 +320,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         Groups.Add(editor);
         SelectedGroup = editor;
         IsPreferencesOpen = false;
-        Save();
+        Save(UsageEvent.GroupCreate);
     }
 
     [RelayCommand]
@@ -300,7 +336,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         var editor = CreateEditor(copy);
         Groups.Add(editor);
         SelectedGroup = editor;
-        Save();
+        Save(UsageEvent.GroupCreate);
     }
 
     [RelayCommand]
@@ -337,6 +373,8 @@ public sealed partial class SettingsViewModel : ObservableObject
 
         if (preparation is { Success: true, LinkPath: { } path })
         {
+            // Windows owns the final pin gesture. We can count shortcut preparation only.
+            UsageStats.Current.Track(UsageEvent.Pin);
             PinService.RevealLink(path);
         }
     }
@@ -515,6 +553,10 @@ public sealed partial class SettingsViewModel : ObservableObject
         }
 
         IsCheckingForUpdates = true;
+        if (!UpdatesManagedByPolicy)
+        {
+            UsageStats.Current.Track(UsageEvent.UpdateCheck);
+        }
         UpdateUrl = null;
         UpdateStatusText = Text.Checking;
 
@@ -602,7 +644,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     private GroupEditorViewModel CreateEditor(Group group) =>
         new(group, _iconCache, _resolver, Save);
 
-    private void Save()
+    private void Save(UsageEvent? action = null)
     {
         if (_suspendSave)
         {
@@ -613,6 +655,10 @@ public sealed partial class SettingsViewModel : ObservableObject
         {
             _repository.Save(_document);
             _onConfigChanged();
+            if (action is { } userAction)
+            {
+                UsageStats.Current.Track(userAction);
+            }
         }
         catch (ConfigReadOnlyException ex)
         {

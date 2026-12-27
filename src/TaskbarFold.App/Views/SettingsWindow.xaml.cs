@@ -74,7 +74,7 @@ public partial class SettingsWindow : Window
 
         if (dialog.ShowDialog(this) == true)
         {
-            _viewModel.SelectedGroup.IconPath = dialog.FileName;
+            _viewModel.SelectedGroup.SetIcon(dialog.FileName, _viewModel.SelectedGroup.Emoji);
             _viewModel.StatusMessage = Text.IconUpdated;
         }
     }
@@ -87,8 +87,7 @@ public partial class SettingsWindow : Window
         }
 
         // Reset drops both overrides, leaving the tile on the group's colour and initial.
-        _viewModel.SelectedGroup.IconPath = null;
-        _viewModel.SelectedGroup.Emoji = null;
+        _viewModel.SelectedGroup.SetIcon(null, null);
     }
 
     private void OnEmojiPicked(object sender, RoutedEventArgs e)
@@ -100,8 +99,7 @@ public partial class SettingsWindow : Window
 
         // A picked emoji supersedes a custom image, otherwise the tile would not change
         // and the click would look like it did nothing.
-        _viewModel.SelectedGroup.IconPath = null;
-        _viewModel.SelectedGroup.Emoji = emoji;
+        _viewModel.SelectedGroup.SetIcon(null, emoji);
         _viewModel.StatusMessage = Text.IconUpdated;
     }
 

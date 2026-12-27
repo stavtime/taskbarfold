@@ -19,10 +19,10 @@ public sealed partial class GroupEditorViewModel : ObservableObject
 {
     private readonly IconCache _iconCache;
     private readonly ShortcutResolver _resolver;
-    private readonly Action _onChanged;
+    private readonly Action<UsageEvent?> _onChanged;
 
     public GroupEditorViewModel(
-        Group model, IconCache iconCache, ShortcutResolver resolver, Action onChanged)
+        Group model, IconCache iconCache, ShortcutResolver resolver, Action<UsageEvent?> onChanged)
     {
         Model = model ?? throw new ArgumentNullException(nameof(model));
         _iconCache = iconCache ?? throw new ArgumentNullException(nameof(iconCache));
@@ -59,7 +59,7 @@ public sealed partial class GroupEditorViewModel : ObservableObject
 
             // The tile falls back to the group's initial, so a rename can change it.
             InvalidateTile();
-            _onChanged();
+            _onChanged(null);
         }
     }
 
@@ -75,7 +75,7 @@ public sealed partial class GroupEditorViewModel : ObservableObject
 
             Model.Columns = value;
             OnPropertyChanged();
-            _onChanged();
+            _onChanged(null);
         }
     }
 
@@ -93,7 +93,7 @@ public sealed partial class GroupEditorViewModel : ObservableObject
             OnPropertyChanged();
             OnPropertyChanged(nameof(BackgroundBrush));
             InvalidateTile();
-            _onChanged();
+            _onChanged(UsageEvent.Customize);
         }
     }
 
@@ -110,51 +110,37 @@ public sealed partial class GroupEditorViewModel : ObservableObject
             Model.Opacity = value;
             OnPropertyChanged();
             OnPropertyChanged(nameof(BackgroundBrush));
-            _onChanged();
-        }
-    }
-
-    public string? IconPath
-    {
-        get => Model.IconPath;
-        set
-        {
-            if (Model.IconPath == value)
-            {
-                return;
-            }
-
-            Model.IconPath = value;
-            OnPropertyChanged();
-            InvalidateTile();
-            _onChanged();
+            _onChanged(null);
         }
     }
 
     public string? Emoji
     {
         get => Model.Emoji;
-        set
+        set => SetIcon(Model.IconPath, value);
+    }
+
+    // A single icon choice can clear an image and set an emoji at the same time.
+    // Apply, save and count it once, without rebuilding a transient intermediate icon.
+    public void SetIcon(string? path, string? emoji)
+    {
+        var normalized = EmojiRenderer.FirstEmoji(emoji);
+        if (normalized is not null && !EmojiRenderer.LooksLikeEmoji(normalized))
         {
-            // Keep only the first complete emoji: a pasted string of several would draw
-            // a row of tiny glyphs where one large one belongs.
-            var normalized = EmojiRenderer.FirstEmoji(value);
-            if (normalized is not null && !EmojiRenderer.LooksLikeEmoji(normalized))
-            {
-                normalized = null;
-            }
-
-            if (Model.Emoji == normalized)
-            {
-                return;
-            }
-
-            Model.Emoji = normalized;
-            OnPropertyChanged();
-            OnPropertyChanged(nameof(HasEmoji));
-            InvalidateTile();
-            _onChanged();
+            normalized = null;
         }
+
+        if (Model.IconPath == path && Model.Emoji == normalized)
+        {
+            return;
+        }
+
+        Model.IconPath = path;
+        Model.Emoji = normalized;
+        OnPropertyChanged(nameof(Emoji));
+        OnPropertyChanged(nameof(HasEmoji));
+        InvalidateTile();
+        _onChanged(UsageEvent.Customize);
     }
 
     public bool HasEmoji => !string.IsNullOrEmpty(Model.Emoji);
@@ -238,7 +224,7 @@ public sealed partial class GroupEditorViewModel : ObservableObject
             Model.Hotkey = value;
             OnPropertyChanged();
             OnPropertyChanged(nameof(HotkeyDisplay));
-            _onChanged();
+            _onChanged(null);
         }
     }
 
@@ -276,7 +262,7 @@ public sealed partial class GroupEditorViewModel : ObservableObject
         var item = CreateItem(shortcut);
         Shortcuts.Add(item);
         Renumber();
-        _onChanged();
+        _onChanged(UsageEvent.ShortcutAdd);
         return item;
     }
 
@@ -288,7 +274,7 @@ public sealed partial class GroupEditorViewModel : ObservableObject
         Shortcuts.Remove(item);
         _iconCache.Evict(Model.Id, item.Id);
         Renumber();
-        _onChanged();
+        _onChanged(null);
     }
 
     public void Move(int fromIndex, int toIndex)
@@ -307,7 +293,7 @@ public sealed partial class GroupEditorViewModel : ObservableObject
         Model.Shortcuts.Insert(toIndex, model);
 
         Renumber();
-        _onChanged();
+        _onChanged(UsageEvent.Reorder);
     }
 
     /// <summary>Re-reads the icon and broken/ok state of one entry after it was edited.</summary>
@@ -318,7 +304,7 @@ public sealed partial class GroupEditorViewModel : ObservableObject
         _iconCache.Evict(Model.Id, item.Id);
         item.LoadIcon(_iconCache.GetOrCreate(Model.Id, item.Model));
         item.ApplyResolution(_resolver.Resolve(item.Model));
-        _onChanged();
+        _onChanged(null);
     }
 
     public void NotifyShortcutCountChanged() => OnPropertyChanged(nameof(Summary));

@@ -1,5 +1,8 @@
 using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.ComTypes;
+using System.Text;
+using TaskbarFold.Core.Models;
+using TaskbarFold.Core.Services;
 
 namespace TaskbarFold.Core.Interop;
 
@@ -45,6 +48,8 @@ public sealed class ShellLink : IShellLinkWriter
     /// store, and writing the AppUserModelID then fails with STG_E_ACCESSDENIED.
     /// </summary>
     private const int StgmReadWrite = 0x00000002;
+
+    private const uint SlgpRawPath = 0x00000004;
 
     public static ShellLink Instance { get; } = new();
 
@@ -108,26 +113,11 @@ public sealed class ShellLink : IShellLinkWriter
         }
 
         object? comObject = null;
-        var buffer = nint.Zero;
         try
         {
             comObject = new ShellLinkCoClass();
             ((IPersistFile)comObject).Load(linkPath, StgmRead);
-
-            var store = (IPropertyStore)comObject;
-            buffer = Marshal.AllocCoTaskMem(PropVariantSize);
-            InitializeZeroed(buffer);
-
-            var key = ShellGuids.PKEY_AppUserModel_ID;
-            store.GetValue(in key, buffer);
-
-            if (Marshal.ReadInt16(buffer) != NativeMethods.VT_LPWSTR)
-            {
-                return null;
-            }
-
-            var stringPointer = Marshal.ReadIntPtr(buffer, NativeMethods.PropVariantValueOffset);
-            return stringPointer == nint.Zero ? null : Marshal.PtrToStringUni(stringPointer);
+            return GetAppUserModelId(comObject);
         }
         catch (Exception ex) when (ex is COMException or IOException)
         {
@@ -135,12 +125,6 @@ public sealed class ShellLink : IShellLinkWriter
         }
         finally
         {
-            if (buffer != nint.Zero)
-            {
-                NativeMethods.PropVariantClear(buffer);
-                Marshal.FreeCoTaskMem(buffer);
-            }
-
             if (comObject is not null)
             {
                 Marshal.ReleaseComObject(comObject);
@@ -148,14 +132,6 @@ public sealed class ShellLink : IShellLinkWriter
         }
     }
 
-    /// <summary>
-    /// Builds a VT_LPWSTR PROPVARIANT by hand and stores it under
-    /// <c>System.AppUserModel.ID</c>.
-    ///
-    /// The string is allocated with the COM task allocator because
-    /// <c>PropVariantClear</c> is what frees it — which is also why the pointer is not
-    /// released separately in the finally block.
-    /// </summary>
     /// <summary>Reads the icon path a shortcut points at, or null when it has none.</summary>
     public string? ReadIconLocation(string linkPath)
     {
@@ -170,7 +146,7 @@ public sealed class ShellLink : IShellLinkWriter
             comObject = new ShellLinkCoClass();
             ((IPersistFile)comObject).Load(linkPath, StgmRead);
 
-            var buffer = new System.Text.StringBuilder(1024);
+            var buffer = new StringBuilder(1024);
             ((IShellLinkW)comObject).GetIconLocation(buffer, buffer.Capacity, out _);
 
             var value = buffer.ToString();
@@ -217,6 +193,123 @@ public sealed class ShellLink : IShellLinkWriter
         }
     }
 
+    /// <summary>Retargets a TaskbarFold group shortcut in place, retaining its pin identity.</summary>
+    public bool RetargetGroup(string linkPath, string targetPath, string? localExecutable = null)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(linkPath);
+        ArgumentException.ThrowIfNullOrWhiteSpace(targetPath);
+
+        var workingDirectory = Path.GetDirectoryName(targetPath) ?? string.Empty;
+        object? comObject = null;
+        try
+        {
+            comObject = new ShellLinkCoClass();
+            var persist = (IPersistFile)comObject;
+            persist.Load(linkPath, StgmRead);
+            if (!NeedsGroupRetargeting(comObject, targetPath, workingDirectory, localExecutable))
+            {
+                return false;
+            }
+
+            persist.Load(linkPath, StgmReadWrite);
+            if (!NeedsGroupRetargeting(comObject, targetPath, workingDirectory, localExecutable))
+            {
+                return false;
+            }
+
+            var link = (IShellLinkW)comObject;
+            link.SetPath(targetPath);
+            link.SetWorkingDirectory(workingDirectory);
+            persist.Save(linkPath, true);
+            return true;
+        }
+        finally
+        {
+            if (comObject is not null)
+            {
+                Marshal.ReleaseComObject(comObject);
+            }
+        }
+    }
+
+    private static bool NeedsGroupRetargeting(object comObject, string targetPath, string workingDirectory,
+        string? localExecutable)
+    {
+        var appId = GetAppUserModelId(comObject);
+        var prefix = GroupIdentity.AppUserModelIdPrefix;
+        if (appId is null || !appId.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) ||
+            !Guid.TryParseExact(appId.AsSpan(prefix.Length), "N", out var groupId))
+        {
+            return false;
+        }
+
+        var link = (IShellLinkW)comObject;
+        var buffer = new StringBuilder(1024);
+        link.GetArguments(buffer, buffer.Capacity);
+        var arguments = buffer.ToString().Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        if (arguments.Length != 2 || !string.Equals(arguments[0], "--group", StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        var groupArgument = arguments[1].AsSpan();
+        if (groupArgument.Length >= 2 && groupArgument[0] == '"' && groupArgument[^1] == '"')
+        {
+            groupArgument = groupArgument[1..^1];
+        }
+
+        if (!Guid.TryParse(groupArgument, out var argumentId) || argumentId != groupId)
+        {
+            return false;
+        }
+
+        buffer.Clear();
+        link.GetPath(buffer, buffer.Capacity, nint.Zero, SlgpRawPath);
+        var current = buffer.ToString();
+        // Automatic repair must not claim pins belonging to another portable copy.
+        // Only an explicit Setup migration may move a pin between installations.
+        if (localExecutable is not null &&
+            !string.Equals(current, localExecutable, StringComparison.OrdinalIgnoreCase) &&
+            !string.Equals(current, GroupLinkTarget.LauncherBeside(localExecutable), StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        if (!string.Equals(current, targetPath, StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+
+        buffer.Clear();
+        link.GetWorkingDirectory(buffer, buffer.Capacity);
+        return !string.Equals(buffer.ToString(), workingDirectory, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static string? GetAppUserModelId(object comObject)
+    {
+        var store = (IPropertyStore)comObject;
+        var buffer = Marshal.AllocCoTaskMem(PropVariantSize);
+        try
+        {
+            InitializeZeroed(buffer);
+            var key = ShellGuids.PKEY_AppUserModel_ID;
+            store.GetValue(in key, buffer);
+            if (Marshal.ReadInt16(buffer) != NativeMethods.VT_LPWSTR)
+            {
+                return null;
+            }
+
+            var stringPointer = Marshal.ReadIntPtr(buffer, NativeMethods.PropVariantValueOffset);
+            return stringPointer == nint.Zero ? null : Marshal.PtrToStringUni(stringPointer);
+        }
+        finally
+        {
+            NativeMethods.PropVariantClear(buffer);
+            Marshal.FreeCoTaskMem(buffer);
+        }
+    }
+
+    /// <summary>Builds a VT_LPWSTR PROPVARIANT whose string is freed by PropVariantClear.</summary>
     private static void SetAppUserModelId(object comObject, string appUserModelId)
     {
         var store = (IPropertyStore)comObject;

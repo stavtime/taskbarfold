@@ -1,0 +1,27 @@
+#include <windows.h>
+#include "version.h"
+
+1 RT_MANIFEST "launcher.manifest"
+
+1 VERSIONINFO
+FILEVERSION TF_VERSION
+PRODUCTVERSION TF_VERSION
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904b0"
+        BEGIN
+            VALUE "FileDescription", "TaskbarFold group launcher"
+            VALUE "FileVersion", TF_VERSION_TEXT
+            VALUE "OriginalFilename", "TaskbarFold.Launcher.exe"
+            VALUE "ProductName", "TaskbarFold"
+            VALUE "ProductVersion", TF_VERSION_TEXT
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END

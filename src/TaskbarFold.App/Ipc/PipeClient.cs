@@ -50,6 +50,7 @@ public static class PipeClient
     {
         ArgumentNullException.ThrowIfNull(message);
 
+        var attempted = false;
         try
         {
             using var pipe = new NamedPipeClientStream(
@@ -62,12 +63,14 @@ public static class PipeClient
             using var writer = new StreamWriter(pipe, new UTF8Encoding(false), leaveOpen: true) { AutoFlush = true };
             using var reader = new StreamReader(pipe, new UTF8Encoding(false), false, 1024, leaveOpen: true);
 
+            attempted = true;
             writer.WriteLine(JsonSerializer.Serialize(message, PipeJsonContext.Default.PipeMessage));
-            return reader.ReadLine();
+            return reader.ReadLine() ?? PipeProtocol.ResponseError;
         }
         catch (Exception ex) when (ex is TimeoutException or IOException or UnauthorizedAccessException)
         {
-            return null;
+            // Losing an acknowledgement isn't evidence that a toggle was not delivered.
+            return attempted ? PipeProtocol.ResponseError : null;
         }
     }
 }

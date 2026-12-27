@@ -17,7 +17,9 @@ public sealed class IconCache
     private readonly AppPaths _paths;
     private readonly IIconExtractor _extractor;
     private readonly IFileSystem _fs;
-    private readonly object _gate = new();
+    // Serialise writes to each PNG, without making the requested group wait
+    // behind every shell extraction performed by the idle warm-up.
+    private readonly object[] _gates = Enumerable.Range(0, 64).Select(_ => new object()).ToArray();
 
     public IconCache(
         AppPaths? paths = null,
@@ -45,7 +47,7 @@ public sealed class IconCache
         var stampFile = target + ".stamp";
         var stamp = ComputeStamp(shortcut);
 
-        lock (_gate)
+        lock (_gates[HashCode.Combine(groupId, shortcut.Id) & (_gates.Length - 1)])
         {
             if (_fs.FileExists(target) && StampMatches(stampFile, stamp))
             {

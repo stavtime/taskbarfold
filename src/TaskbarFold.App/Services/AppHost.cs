@@ -55,6 +55,8 @@ public sealed class AppHost : IDisposable
     private string? _pendingUpdateUrl;
 
     private bool _disposed;
+    private int _warmupVersion;
+    private Task _presenting = Task.CompletedTask;
 
     public AppHost()
     {
@@ -76,6 +78,12 @@ public sealed class AppHost : IDisposable
         LoadConfiguration(initial: true);
         var configured = startup.ElapsedMilliseconds;
 
+        // A cold click must not queue behind window construction for unrelated groups.
+        _pipeServer = new PipeServer(HandleMessage);
+        _pipeServer.Faulted += (_, ex) => Log.Error("The request listener hit an error", ex);
+        _pipeServer.Start();
+        var listening = startup.ElapsedMilliseconds;
+
         _theme.EffectiveThemeChanged += (_, dark) =>
         {
             if (_settingsWindow is not null)
@@ -94,67 +102,69 @@ public sealed class AppHost : IDisposable
         _hotkeys.HotkeyPressed += (_, groupId) =>
         {
             var (x, y) = TaskbarInfo.Instance.GetCursorPosition();
-            ShowGroup(groupId, x, y);
+            ShowGroup(groupId, x, y, viaHotkey: true);
         };
 
         _configWatcher = new ConfigWatcher(_repository.ConfigFilePath);
         _configWatcher.Changed += (_, _) => LoadConfiguration(initial: false);
 
-        _pipeServer = new PipeServer(HandleMessage);
-        _pipeServer.Faulted += (_, ex) => Log.Error("The request listener hit an error", ex);
-        _pipeServer.Start();
-        var listening = startup.ElapsedMilliseconds;
-
         RegisterHotkeys();
 
+        UsageStats.Current.Start();
         if (showSettings)
         {
             ShowSettings();
         }
 
-        // A click on a pinned button may already be waiting on the pipe. Requests are
-        // handled at Send priority, ahead of this, so the tray icon - the slowest part of
-        // start-up after the windows themselves - does not hold up the first flyout.
+        // A cold click can still be decoding its first images when the dispatcher
+        // reaches Background. Don't make it compete with the tray and pin repair.
         Application.Current.Dispatcher.BeginInvoke(
             System.Windows.Threading.DispatcherPriority.Background,
-            () =>
+            async () =>
             {
+                await YieldToPresentationAsync();
+                if (_disposed)
+                {
+                    return;
+                }
+                RepairPinnedIcons();
+                ScheduleUpdateCheck();
                 CreateTrayIcon();
-                Log.Info($"Started: configuration and windows {configured} ms, listening at {listening} ms, " +
+                Log.Info($"Started: configuration {configured} ms, listening at {listening} ms, " +
                          $"tray at {startup.ElapsedMilliseconds} ms.");
             });
-
-        // Rendering every icon takes a moment on a cold cache. Doing it now, in the
-        // background, and then building the tiles means the first flyout of the session is
-        // as fast as the rest.
-        var groups = _document.Groups.ToList();
-        Task.Run(() =>
-        {
-            try
-            {
-                _iconCache.Warm(groups);
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                Log.Warn($"Icon cache warm-up stopped early: {ex.Message}");
-            }
-        }).ContinueWith(
-            _ => Application.Current?.Dispatcher.BeginInvoke(
-                System.Windows.Threading.DispatcherPriority.ApplicationIdle, PrewarmTiles),
-            TaskScheduler.Default);
-
-        RepairPinnedIcons();
-
-        ScheduleUpdateCheck();
     }
 
-    private void PrewarmTiles()
+    private async Task YieldToPresentationAsync()
     {
-        foreach (var group in _document.Groups)
+        if (!_presenting.IsCompleted)
         {
-            if (_flyouts.TryGetValue(group.Id, out var window))
+            // Even an unreachable shortcut must not suppress the tray indefinitely.
+            await Task.WhenAny(_presenting, Task.Delay(1000));
+            await System.Windows.Threading.Dispatcher.Yield(System.Windows.Threading.DispatcherPriority.Background);
+        }
+    }
+
+    private async Task PrewarmTilesAsync(int version, Group[] groups)
+    {
+        foreach (var group in groups)
+        {
+            // Yield after every group, including when all images are in memory.
+            await System.Windows.Threading.Dispatcher.Yield(
+                System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+            await YieldToPresentationAsync();
+            if (_disposed || version != _warmupVersion)
             {
-                window.PrewarmContent(group, _document.Settings);
+                return;
+            }
+
+            try
+            {
+                await GetOrCreateFlyout(group).PrewarmContentAsync(group, _document.Settings);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                Log.Warn($"Could not prepare group {group.Id}: {ex.Message}");
             }
         }
     }
@@ -214,7 +224,7 @@ public sealed class AppHost : IDisposable
     }
 
     /// <summary>
-    /// Drops flyouts for groups that no longer exist and pre-creates windows for new ones.
+    /// Drops flyouts for groups that no longer exist and queues new ones at idle.
     /// Existing windows are kept so their warm state survives a config reload.
     /// </summary>
     private void RebuildFlyouts()
@@ -228,25 +238,20 @@ public sealed class AppHost : IDisposable
             _flyouts.Remove(id);
         }
 
-        foreach (var group in _document.Groups)
+        _ = PrewarmTilesAsync(++_warmupVersion, _document.Groups.ToArray());
+    }
+
+    private FlyoutWindow GetOrCreateFlyout(Group group)
+    {
+        if (!_flyouts.TryGetValue(group.Id, out var window))
         {
-            if (_flyouts.ContainsKey(group.Id))
-            {
-                continue;
-            }
-
-            var viewModel = new FlyoutViewModel(
-                group,
-                _iconCache,
-                _resolver,
-                _launcher,
-                requestClose: () => DismissFlyout(group.Id),
-                persistOrder: SaveDocument);
-
-            var window = new FlyoutWindow(viewModel);
-            window.Prewarm();
-            _flyouts[group.Id] = window;
+            var model = new FlyoutViewModel(group, _iconCache, _resolver, _launcher,
+                requestClose: () => DismissFlyout(group.Id), persistOrder: SaveDocument);
+            window = new FlyoutWindow(model);
+            _flyouts.Add(group.Id, window);
         }
+
+        return window;
     }
 
     private void RegisterHotkeys()
@@ -314,8 +319,9 @@ public sealed class AppHost : IDisposable
         });
     }
 
-    private bool ShowGroup(Guid groupId, int cursorX, int cursorY)
+    private bool ShowGroup(Guid groupId, int cursorX, int cursorY, bool viaHotkey = false)
     {
+        OpeningTrace.Mark("dispatcher");
         var group = _document.Find(groupId);
         if (group is null)
         {
@@ -323,30 +329,44 @@ public sealed class AppHost : IDisposable
             return false;
         }
 
-        if (!_flyouts.TryGetValue(groupId, out var window))
-        {
-            RebuildFlyouts();
-            if (!_flyouts.TryGetValue(groupId, out window))
-            {
-                return false;
-            }
-        }
+        var window = GetOrCreateFlyout(group);
 
         // Clicking the same pinned button twice in a row should toggle, the way a real
         // taskbar button does.
-        if (window.IsVisible)
+        if (window.IsOpenOrOpening)
         {
             window.Dismiss();
             return true;
         }
 
-        foreach (var other in _flyouts.Values.Where(w => w.IsVisible))
+        foreach (var other in _flyouts.Values.Where(w => w.IsOpenOrOpening))
         {
             other.Dismiss();
         }
 
-        window.ShowAt(cursorX, cursorY, group, _document.Settings);
+        _presenting = PresentAsync(window, cursorX, cursorY, group, viaHotkey);
         return true;
+    }
+
+    private async Task PresentAsync(FlyoutWindow window, int x, int y, Group group, bool viaHotkey)
+    {
+        try
+        {
+            // Only completed user requests count. Prewarming, toggling closed and
+            // restoring a window after a launch failure are not new openings.
+            if (await window.ShowAtAsync(x, y, group, _document.Settings))
+            {
+                UsageStats.Current.Track(UsageEvent.GroupOpen);
+                if (viaHotkey)
+                {
+                    UsageStats.Current.Track(UsageEvent.Hotkey);
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Log.Error($"Could not show group {group.Id}", ex);
+        }
     }
 
     private void DismissFlyout(Guid groupId)
@@ -373,6 +393,7 @@ public sealed class AppHost : IDisposable
             _settingsWindow = new SettingsWindow(_settingsViewModel) { IsDark = _theme.IsDark };
         }
 
+        var opening = !_settingsWindow.IsVisible || _settingsWindow.WindowState == WindowState.Minimized;
         _settingsWindow.Show();
 
         if (_settingsWindow.WindowState == WindowState.Minimized)
@@ -381,6 +402,10 @@ public sealed class AppHost : IDisposable
         }
 
         _settingsWindow.Activate();
+        if (opening)
+        {
+            UsageStats.Current.Track(UsageEvent.Settings);
+        }
     }
 
     private void OnSettingsChanged()
@@ -440,6 +465,11 @@ public sealed class AppHost : IDisposable
 
         Task.Run(() =>
         {
+            if (Environment.ProcessPath is { } executable)
+            {
+                _pinService.MigrateLinks(executable, localOnly: true);
+            }
+
             foreach (var group in groups)
             {
                 try
@@ -648,6 +678,7 @@ public sealed class AppHost : IDisposable
 
         _disposed = true;
 
+        UsageStats.Current.Dispose();
         _iconRefreshTimer.Stop();
         _pipeServer?.Dispose();
         _configWatcher?.Dispose();
@@ -659,6 +690,7 @@ public sealed class AppHost : IDisposable
 
         foreach (var window in _flyouts.Values)
         {
+            window.Dismiss();
             window.Close();
         }
 

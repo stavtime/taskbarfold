@@ -4,11 +4,12 @@ using System.Security.AccessControl;
 using System.Security.Principal;
 using System.Text;
 using System.Text.Json;
+using TaskbarFold.App.Services;
 
 namespace TaskbarFold.App.Ipc;
 
 /// <summary>
-/// Listens for the one-shot requests sent by <c>TaskbarFold.exe --group</c>.
+/// Listens for one-shot requests from both versions of the group sender.
 ///
 /// The pipe is created with an explicit ACL granting only the user who owns this
 /// session, so another account on the same machine cannot make this resident pop
@@ -101,6 +102,7 @@ public sealed class PipeServer : IDisposable
         using var writer = new StreamWriter(server, new UTF8Encoding(false), leaveOpen: true) { AutoFlush = true };
 
         var line = await reader.ReadLineAsync(cancellationToken).ConfigureAwait(false);
+        OpeningTrace.Mark("request-received");
         if (string.IsNullOrWhiteSpace(line))
         {
             return;

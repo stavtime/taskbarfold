@@ -52,6 +52,26 @@ public sealed class IconCacheTests
     }
 
     [Fact]
+    public async Task ConcurrentSnapshots_ShareAFileAndOneExtraction()
+    {
+        using var temp = new TestDirectory();
+        var source = temp.File("app.exe");
+        File.WriteAllText(source, "icon");
+        var extractor = new CountingExtractor();
+        var cache = new IconCache(new AppPaths(temp.Path), extractor);
+        var group = Guid.NewGuid();
+        var item = Shortcut.FromPath(source);
+        var snapshots = Enumerable.Range(0, 12).Select(_ => item.Snapshot()).ToList();
+        item.Target = temp.File("replaced.exe");
+        var paths = await Task.WhenAll(snapshots.Select(snapshot => Task.Run(() => cache.GetOrCreate(group, snapshot))));
+        paths.Distinct().Should().ContainSingle();
+        paths[0].Should().EndWith($"{item.Id:N}.png");
+        extractor.PathCalls.Should().Be(1);
+        cache.Evict(group, item.Id);
+        File.Exists(paths[0]).Should().BeFalse();
+    }
+
+    [Fact]
     public void GetOrCreate_RerendersAfterTheSourceFileChanges()
     {
         using var temp = new TestDirectory();

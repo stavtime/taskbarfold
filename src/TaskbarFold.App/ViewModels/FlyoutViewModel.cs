@@ -22,16 +22,16 @@ public sealed partial class FlyoutViewModel : ObservableObject
     /// <summary>Searches for moved applications still under way, by shortcut id.</summary>
     private readonly Dictionary<Guid, Task<bool>> _repairs = [];
 
-    /// <summary>
-    /// How long built tiles are reused. Past this they are rebuilt once, which is how an
-    /// application update that changed its icon eventually shows up.
-    /// </summary>
+    // Expiry requests a background refresh. It never evicts a usable tile.
     private static readonly TimeSpan TileReuseLimit = TimeSpan.FromMinutes(5);
 
     /// <summary>What the current tiles were built from; see <see cref="TileKey"/>.</summary>
     private string? _tilesBuiltFrom;
 
     private long _tilesBuiltAt;
+    private int _revision;
+    private Task _firstLoad = Task.CompletedTask;
+    private Task _refresh = Task.CompletedTask;
 
     [ObservableProperty]
     private string _title = string.Empty;
@@ -95,7 +95,7 @@ public sealed partial class FlyoutViewModel : ObservableObject
     /// the existing tiles and their decoded icons are kept: rebuilding them on every opening
     /// cost most of the time between the click and the flyout.
     /// </summary>
-    public void Load(Group group, AppSettings settings)
+    public Task LoadAsync(Group group, AppSettings settings)
     {
         ArgumentNullException.ThrowIfNull(group);
         ArgumentNullException.ThrowIfNull(settings);
@@ -115,39 +115,84 @@ public sealed partial class FlyoutViewModel : ObservableObject
         SearchText = string.Empty;
 
         var key = TileKey(group);
-        var reusable = sameShortcuts &&
-                       key == _tilesBuiltFrom &&
-                       Environment.TickCount64 - _tilesBuiltAt < TileReuseLimit.TotalMilliseconds;
-
-        if (!reusable)
+        if (!sameShortcuts || key != _tilesBuiltFrom)
         {
             AllItems.Clear();
-
             foreach (var shortcut in group.Shortcuts)
             {
-                var item = new ShortcutItemViewModel(shortcut);
-                item.LoadIcon(_iconCache.GetOrCreate(group.Id, shortcut));
-                AllItems.Add(item);
+                AllItems.Add(new ShortcutItemViewModel(shortcut));
             }
 
             _tilesBuiltFrom = key;
+            _firstLoad = _refresh = RefreshAsync(++_revision, refreshIcons: true);
+        }
+        else if (_refresh.IsCompleted)
+        {
+            var expired = Environment.TickCount64 - _tilesBuiltAt >= TileReuseLimit.TotalMilliseconds;
+            _refresh = RefreshAsync(_revision, expired);
+        }
+
+        ApplyFilter();
+        // A click during prewarming joins that load. Later checks never delay ShowAt.
+        return _firstLoad;
+    }
+
+    internal void Invalidate()
+    {
+        _revision++;
+        _tilesBuiltFrom = null;
+    }
+
+    private async Task RefreshAsync(int revision, bool refreshIcons)
+    {
+        var groupId = Group.Id;
+        var work = AllItems.Select(item => (item, input: item.Model.Snapshot())).ToArray();
+        var results = await Task.Run(() => work.Select(pair =>
+        {
+            try
+            {
+                var icon = refreshIcons
+                    ? ShortcutItemViewModel.DecodeIcon(_iconCache.GetOrCreate(groupId, pair.input))
+                    : null;
+                return (icon, state: (ShortcutResolution?)_resolver.Check(pair.input));
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Runtime.InteropServices.COMException)
+            {
+                Log.Warn($"Could not refresh shortcut {pair.input.Id}: {ex.Message}");
+                return (icon: null, state: (ShortcutResolution?)null);
+            }
+        }).ToArray());
+
+        if (revision != _revision)
+        {
+            return;
+        }
+
+        if (refreshIcons)
+        {
             _tilesBuiltAt = Environment.TickCount64;
         }
 
-        // Whether a target still exists can change between openings without the group
-        // changing, so this part is redone every time. It is a file check per tile.
-        foreach (var item in AllItems)
+        for (var index = 0; index < work.Length; index++)
         {
-            var resolution = _resolver.Check(item.Model);
-            item.ApplyResolution(resolution);
+            var (item, input) = work[index];
+            var (icon, state) = results[index];
+            if (state is null || !Group.Shortcuts.Contains(item.Model) || item.Model.Target != input.Target ||
+                item.Model.AppUserModelId != input.AppUserModelId || item.Model.IconPath != input.IconPath)
+            {
+                continue;
+            }
 
-            if (resolution.State == ShortcutState.Missing && !_resolver.RecentlyMissed(item.Model))
+            if (icon is not null)
+            {
+                item.Icon = icon;
+            }
+            item.ApplyResolution(state);
+            if (state.State == ShortcutState.Missing && !_resolver.RecentlyMissed(item.Model))
             {
                 _ = RepairAsync(item.Model, ignoreRecentMiss: false);
             }
         }
-
-        ApplyFilter();
     }
 
     /// <summary>Everything about the shortcuts that a tile displays or launches.</summary>
@@ -180,11 +225,12 @@ public sealed partial class FlyoutViewModel : ObservableObject
     {
         try
         {
-            var resolution = await Task.Run(() => _resolver.Resolve(shortcut, ignoreRecentMiss));
+            var input = shortcut.Snapshot();
+            var resolution = await Task.Run(() => _resolver.Resolve(input, ignoreRecentMiss));
 
             // The search can take a while, and the group is not frozen in the meantime:
             // don't overwrite a path the user has just edited, or resurrect a removed entry.
-            if (!Group.Shortcuts.Contains(shortcut) ||
+            if (shortcut.Target != input.Target || !Group.Shortcuts.Contains(shortcut) ||
                 _resolver.Check(shortcut).State != ShortcutState.Missing ||
                 !ShortcutResolver.TryRebind(shortcut, resolution))
             {
@@ -194,14 +240,17 @@ public sealed partial class FlyoutViewModel : ObservableObject
             Log.Info($"'{shortcut.DisplayName}' was found at its new location: {shortcut.Target}");
             _persistOrder();
 
-            var icon = await Task.Run(() => _iconCache.GetOrCreate(Group.Id, shortcut));
+            var groupId = Group.Id;
+            var updated = shortcut.Snapshot();
+            var icon = await Task.Run(() => ShortcutItemViewModel.DecodeIcon(_iconCache.GetOrCreate(groupId, updated)));
 
             // Look the tile up only now: the flyout may have been reopened during the search,
             // and every opening builds new tiles.
-            if (AllItems.Find(i => i.Model == shortcut) is { } item)
+            if (shortcut.Target == updated.Target && shortcut.IconPath == updated.IconPath &&
+                AllItems.Find(i => i.Model == shortcut) is { } item)
             {
                 item.ApplyResolution(_resolver.Check(shortcut));
-                item.LoadIcon(icon);
+                item.Icon = icon;
                 ErrorMessage = null;
             }
 
@@ -315,7 +364,7 @@ public sealed partial class FlyoutViewModel : ObservableObject
     /// Async void so that an unexpected failure still reaches the application's dispatcher
     /// handler and the log. With nothing to wait for it finishes before returning.
     /// </summary>
-    private async void LaunchWhenReady(ShortcutItemViewModel? item, bool forceAsAdmin)
+    private async void LaunchWhenReady(ShortcutItemViewModel? item, bool forceAsAdmin, bool byOrdinal = false)
     {
         if (item is null)
         {
@@ -337,7 +386,7 @@ public sealed partial class FlyoutViewModel : ObservableObject
             _requestClose();
         }
 
-        var result = _launcher.Launch(item.Model, forceAsAdmin);
+        var result = _launcher.Launch(item.Model, forceAsAdmin, byOrdinal);
 
         if (!result.Success)
         {
@@ -361,7 +410,7 @@ public sealed partial class FlyoutViewModel : ObservableObject
             return false;
         }
 
-        Launch(item);
+        LaunchWhenReady(item, forceAsAdmin: false, byOrdinal: true);
         return true;
     }
 
@@ -398,6 +447,7 @@ public sealed partial class FlyoutViewModel : ObservableObject
 
         ApplyFilter();
         _persistOrder();
+        UsageStats.Current.Track(UsageEvent.Reorder);
     }
 
     /// <summary>Re-resolves a broken shortcut and keeps the fix if one was found.</summary>

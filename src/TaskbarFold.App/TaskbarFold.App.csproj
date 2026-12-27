@@ -9,6 +9,7 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\TaskbarFold.ico</ApplicationIcon>
     <StartupObject>TaskbarFold.App.Program</StartupObject>
+    <DefineConstants Condition="'$(OpeningTrace)' == 'true'">$(DefineConstants);OPENING_TRACE</DefineConstants>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
   </PropertyGroup>
 
@@ -17,8 +18,8 @@
     <PublishSingleFile>true</PublishSingleFile>
     <SelfContained>true</SelfContained>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
-    <!-- Every click on a pinned group starts this executable, so its start-up time is paid
-         every time. Measured for the whole signalling round trip: compressed without
+    <!-- Cold opens and legacy shortcuts still start this executable. Historical
+         measurements for the managed signalling round trip: compressed without
          ReadyToRun 129 ms, uncompressed with ReadyToRun 70 ms (156 MB instead of 63 MB),
          and both together 388 ms. The two settings have to change as a pair. -->
     <EnableCompressionInSingleFile>false</EnableCompressionInSingleFile>

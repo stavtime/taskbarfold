@@ -8,11 +8,12 @@ using TaskbarFold.App.Services;
 using TaskbarFold.App.ViewModels;
 using TaskbarFold.Core.Interop;
 using TaskbarFold.Core.Models;
+using TaskbarFold.Core.Services;
 
 namespace TaskbarFold.App.Views;
 
 /// <summary>
-/// The flyout itself. One instance per group is created up front and reused, so showing
+/// The flyout itself. One instance per group is created on demand or at idle and reused, so showing
 /// it is a reposition plus a fade rather than a window construction.
 /// </summary>
 public partial class FlyoutWindow : Window
@@ -37,6 +38,9 @@ public partial class FlyoutWindow : Window
     private Point _dragOrigin;
     private ShortcutItemViewModel? _dragCandidate;
     private bool _isClosing;
+    private bool _closed;
+    private bool _opening;
+    private int _showVersion;
     private DateTime _ignoreDeactivateUntil = DateTime.MinValue;
 
     /// <summary>Where and how the flyout was last shown, so a failed launch can bring it back.</summary>
@@ -65,36 +69,36 @@ public partial class FlyoutWindow : Window
 
     public FlyoutViewModel ViewModel => _viewModel;
 
-    /// <summary>
-    /// Creates the native window without showing it. Doing this at startup moves the
-    /// cost of template expansion off the click path.
-    /// </summary>
-    public void Prewarm()
-    {
-        if (new WindowInteropHelper(this).Handle != nint.Zero)
-        {
-            return;
-        }
+    public bool IsOpenOrOpening => IsVisible || _opening;
 
-        ShowOffScreen();
+    protected override void OnClosed(EventArgs e)
+    {
+        _closed = true;
+        _showVersion++;
+        _viewModel.Invalidate();
+        base.OnClosed(e);
     }
 
     /// <summary>
     /// Builds the tiles, icons included, while nobody is waiting, so that even the first
     /// opening of the session only has to position the window.
     /// </summary>
-    public void PrewarmContent(Group group, AppSettings settings)
+    public async Task PrewarmContentAsync(Group group, AppSettings settings)
     {
         ArgumentNullException.ThrowIfNull(group);
         ArgumentNullException.ThrowIfNull(settings);
 
-        if (IsVisible)
+        if (IsOpenOrOpening || _closed)
         {
             return;
         }
 
-        _viewModel.Load(group, settings);
-        ShowOffScreen();
+        var version = _showVersion;
+        await _viewModel.LoadAsync(group, settings);
+        if (!_closed && !IsOpenOrOpening && version == _showVersion)
+        {
+            ShowOffScreen();
+        }
     }
 
     private void ShowOffScreen()
@@ -114,21 +118,46 @@ public partial class FlyoutWindow : Window
         ShowActivated = activate;
     }
 
-    private void OnLaunchFailed(object? sender, EventArgs e)
+    private async void OnLaunchFailed(object? sender, EventArgs e)
     {
         if (_lastShown is { } shown)
         {
-            ShowAt(shown.X, shown.Y, _viewModel.Group, shown.Settings);
+            await ShowAtAsync(shown.X, shown.Y, _viewModel.Group, shown.Settings);
         }
     }
 
     /// <summary>Shows the flyout against the taskbar of the monitor holding the cursor.</summary>
-    public void ShowAt(int cursorX, int cursorY, Group group, AppSettings settings)
+    public async Task<bool> ShowAtAsync(int cursorX, int cursorY, Group group, AppSettings settings)
     {
+        if (_closed)
+        {
+            return false;
+        }
+
+        var version = ++_showVersion;
+        _opening = true;
+        try
+        {
+            OpeningTrace.Mark("tiles-start");
+            await _viewModel.LoadAsync(group, settings);
+            OpeningTrace.Mark("tiles-ready");
+        }
+        finally
+        {
+            if (version == _showVersion)
+            {
+                _opening = false;
+            }
+        }
+
+        if (version != _showVersion || _closed)
+        {
+            return false;
+        }
+
         _isClosing = false;
         _ignoreDeactivateUntil = DateTime.UtcNow.Add(ActivationSettleTime);
         _lastShown = (cursorX, cursorY, settings);
-        _viewModel.Load(group, settings);
 
         SearchBox.Text = string.Empty;
         SearchBox.Visibility = Visibility.Collapsed;
@@ -145,7 +174,10 @@ public partial class FlyoutWindow : Window
 
         ForceForeground();
         Focus();
+        OpeningTrace.Mark("positioned");
         PlayOpenAnimation(layout.Edge);
+        OpeningTrace.WatchFrame(this);
+        return true;
     }
 
     /// <summary>
@@ -183,6 +215,8 @@ public partial class FlyoutWindow : Window
     /// <summary>Hides the window. The instance survives for the next time this group is opened.</summary>
     public void Dismiss()
     {
+        _showVersion++;
+        _opening = false;
         if (_isClosing || !IsVisible)
         {
             return;
@@ -342,6 +376,7 @@ public partial class FlyoutWindow : Window
         // Type-to-search reveals the box on the first character rather than reserving
         // space for it permanently; a five-icon group should stay five icons tall.
         SearchBox.Visibility = Visibility.Visible;
+        UsageStats.Current.Track(UsageEvent.Search);
         SearchBox.Text = e.Text;
         SearchBox.CaretIndex = SearchBox.Text.Length;
         SearchBox.Focus();

@@ -64,7 +64,7 @@ public sealed class PinService
             }
 
             _linkWriter.CreateOrUpdate(linkPath, new ShellLinkData(
-                TargetPath: executable,
+                TargetPath: GroupLinkTarget.Choose(executable),
                 Arguments: $"--group {group.Id}",
                 WorkingDirectory: Path.GetDirectoryName(executable),
                 Description: $"TaskbarFold group: {group.Name}",
@@ -81,6 +81,50 @@ public sealed class PinService
             Log.Error($"Could not prepare the pin shortcut for '{group.Name}'", ex);
             return new PinPreparation(false, null, Text.PinLinkFailed);
         }
+    }
+
+    /// <summary>Moves existing group shortcuts to the installed executable without recreating them.</summary>
+    public bool MigrateLinks(string executablePath, bool localOnly = false, bool restore = false)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(executablePath);
+        var target = restore ? executablePath : GroupLinkTarget.Choose(executablePath);
+        var succeeded = true;
+        foreach (var folder in LinkFolders())
+        {
+            string[] links;
+            try
+            {
+                links = Directory.GetFiles(folder, "*.lnk");
+            }
+            catch (DirectoryNotFoundException)
+            {
+                continue;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                Log.Warn($"Could not scan group shortcuts in '{folder}': {ex.Message}");
+                succeeded = false;
+                continue;
+            }
+
+            foreach (var link in links)
+            {
+                try
+                {
+                    if (ShellLink.Instance.RetargetGroup(link, target, localOnly ? executablePath : null))
+                    {
+                        ShellNotify.FileUpdated(link);
+                    }
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Runtime.InteropServices.COMException)
+                {
+                    Log.Warn($"Could not migrate the shortcut '{link}': {ex.Message}");
+                    succeeded = false;
+                }
+            }
+        }
+
+        return succeeded;
     }
 
     /// <summary>Opens Explorer at the shortcut with it already selected.</summary>
@@ -307,25 +351,17 @@ public sealed class PinService
     {
         var expected = group.AppUserModelId;
 
-        var folders = new[]
-        {
-            _paths.LinksRoot,
-            Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                @"Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar"),
-        };
-
-        foreach (var folder in folders)
+        foreach (var folder in LinkFolders())
         {
             if (!Directory.Exists(folder))
             {
                 continue;
             }
 
-            IEnumerable<string> candidates;
+            string[] candidates;
             try
             {
-                candidates = Directory.EnumerateFiles(folder, "*.lnk");
+                candidates = Directory.GetFiles(folder, "*.lnk");
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
@@ -344,6 +380,14 @@ public sealed class PinService
             }
         }
     }
+
+    private string[] LinkFolders() =>
+    [
+        _paths.LinksRoot,
+        Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+            @"Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar"),
+    ];
 
     /// <summary>
     /// Looks for an already-generated .lnk for this group by reading back the AUMID,

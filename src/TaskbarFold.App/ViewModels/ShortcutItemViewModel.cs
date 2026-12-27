@@ -56,12 +56,14 @@ public sealed partial class ShortcutItemViewModel : ObservableObject
         OnPropertyChanged(nameof(Tooltip));
     }
 
-    public void LoadIcon(string? pngPath)
+    public void LoadIcon(string? pngPath) => Icon = DecodeIcon(pngPath);
+
+    // Frozen images can be decoded by a worker and assigned on the dispatcher.
+    internal static BitmapImage? DecodeIcon(string? pngPath)
     {
         if (string.IsNullOrWhiteSpace(pngPath) || !File.Exists(pngPath))
         {
-            Icon = null;
-            return;
+            return null;
         }
 
         try
@@ -77,11 +79,11 @@ public sealed partial class ShortcutItemViewModel : ObservableObject
             image.EndInit();
             image.Freeze();
 
-            Icon = image;
+            return image;
         }
-        catch (Exception ex) when (ex is NotSupportedException or IOException or UriFormatException)
+        catch (Exception ex) when (ex is NotSupportedException or IOException or UriFormatException or UnauthorizedAccessException)
         {
-            Icon = null;
+            return null;
         }
     }
 

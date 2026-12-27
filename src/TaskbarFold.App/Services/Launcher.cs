@@ -23,7 +23,7 @@ public sealed class Launcher
 
     public Launcher(ShortcutResolver? resolver = null) => _resolver = resolver ?? new ShortcutResolver();
 
-    public LaunchResult Launch(Shortcut shortcut, bool forceAsAdmin = false)
+    public LaunchResult Launch(Shortcut shortcut, bool forceAsAdmin = false, bool byOrdinal = false)
     {
         ArgumentNullException.ThrowIfNull(shortcut);
 
@@ -48,6 +48,12 @@ public sealed class Launcher
             AllowSetForegroundWindow(ASFW_ANY);
 
             using var process = Process.Start(startInfo);
+            // Cancelled elevation also returns Ok to the UI, but starts no app.
+            UsageStats.Current.Track(UsageEvent.Launch);
+            if (byOrdinal)
+            {
+                UsageStats.Current.Track(UsageEvent.QuickLaunch);
+            }
             return LaunchResult.Ok;
         }
         catch (Win32Exception ex)

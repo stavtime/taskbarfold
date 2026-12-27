@@ -201,6 +201,30 @@ public static class Text
         "Keeps the first click on a pinned group instant",
         "Чтобы первый щелчок по группе срабатывал сразу");
 
+    public static string Privacy => T("Privacy", "Конфиденциальность");
+
+    public static string UsagePrompt => T("Share usage statistics?", "Отправлять статистику использования?");
+
+    public static string UsageChoiceHint => T(
+        "You can change your choice in Preferences.",
+        "Выбор можно изменить в параметрах.");
+
+    public static string ShareUsage => T("Share usage statistics", "Отправлять статистику использования");
+
+    public static string UsageDescription => T(
+        "With your permission, TaskbarFold sends MindSell its version, installation type, random installation and session IDs, action counts and periodic signals while running. App names, file paths and search text stay on your PC.",
+        "С вашего разрешения TaskbarFold передаёт в MindSell версию, тип установки, случайные коды установки и сеанса, счётчики действий и периодический сигнал о работе. Названия приложений, пути к файлам и текст поиска остаются на компьютере.");
+
+    public static string UsageDetails => T("How we use this data", "Как используются данные");
+
+    public static string AllowUsage => T("Allow", "Разрешить");
+
+    public static string DeclineUsage => T("Decline", "Отказаться");
+
+    public static string UsageSaveFailed => T(
+        "Could not save your choice. Usage statistics are off for this session. Please try again.",
+        "Не удалось сохранить выбор. Отправка статистики отключена до перезапуска. Попробуйте ещё раз.");
+
     public static string Updates => T("Updates", "Обновления");
 
     public static string CheckForUpdates => T("Check for updates", "Проверять обновления");

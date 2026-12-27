@@ -45,6 +45,9 @@ public sealed class Shortcut
     public ShortcutKind Kind =>
         string.IsNullOrWhiteSpace(AppUserModelId) ? ShortcutKind.Desktop : ShortcutKind.Packaged;
 
+    /// <summary>Stable input to background checks. Preserve the cache key, unlike Clone.</summary>
+    public Shortcut Snapshot() => (Shortcut)MemberwiseClone();
+
     public Shortcut Clone() => new()
     {
         Id = Guid.NewGuid(),

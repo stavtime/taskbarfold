@@ -65,13 +65,21 @@ jobs:
           name: test-results
           path: '**/TestResults/*.trx'
 
-      - name: Publish single file
+      - name: Publish self-contained resident
         run: >
           dotnet publish src/TaskbarFold.App/TaskbarFold.App.csproj
           -c Release -r win-x64 --self-contained true
           -p:PublishSingleFile=true
           ${{ steps.ver.outputs.msbuild }}
           -o artifacts/publish
+
+      - name: Build native group launcher
+        shell: pwsh
+        run: ./src/TaskbarFold.Launcher/build.ps1
+
+      - name: Verify launcher protocol and package versions
+        shell: pwsh
+        run: ./tests/TaskbarFold.Integration/Test-Launcher.ps1
 
       - name: Verify the built version matches the tag
         if: steps.ver.outputs.version != ''
@@ -85,7 +93,7 @@ jobs:
           }
 
       - name: Package portable zip
-        run: Compress-Archive -Path artifacts/publish/TaskbarFold.exe -DestinationPath artifacts/TaskbarFold-portable-win-x64.zip
+        run: Compress-Archive -LiteralPath artifacts/publish/TaskbarFold.exe,artifacts/publish/TaskbarFold.Launcher.exe -DestinationPath artifacts/TaskbarFold-portable-win-x64.zip
         shell: pwsh
 
       - name: Build installer

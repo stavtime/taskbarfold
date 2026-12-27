@@ -18,10 +18,11 @@ public sealed record CommandLineOptions(
           TaskbarFold.exe                  Open settings; the resident stays in the tray.
           TaskbarFold.exe --group <GUID>   Ask the resident to show that group's flyout.
           TaskbarFold.exe --tray           Start the resident without opening settings.
+        TaskbarFold.exe --restore-shortcuts  Point this copy's groups back to the main executable.
           TaskbarFold.exe --help           Show this text.
 
-        The --group form is what a pinned shortcut runs. It creates no window: it sends the
-        group id and the cursor position over a named pipe and exits immediately.
+        New pins use TaskbarFold.Launcher.exe --group <GUID>. This executable also accepts
+        --group for older shortcuts and installations without the native launcher.
         """;
 
     public static CommandLineOptions Parse(string[] args)

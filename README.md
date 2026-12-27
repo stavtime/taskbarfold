@@ -1,8 +1,7 @@
 # TaskbarFold
 
-Taskbar mini-folders for Windows 10 and 11. Click a pinned group, get a compact flyout
-of application icons — like folders on a phone. Click an icon, the application starts and
-the flyout closes.
+Group shortcuts on the Windows 10 and 11 taskbar. Click a pinned group to see its
+apps in a compact flyout. Click an icon to launch the app and close the flyout.
 
 Four groups on the taskbar instead of thirty icons. The interface is in English and Russian,
 following the Windows display language.
@@ -36,8 +35,9 @@ Site: [taskbarfold.duckapps.ru](https://taskbarfold.duckapps.ru/en/)
 
 Grab the installer or the portable zip from
 [Releases](https://github.com/stavtime/taskbarfold/releases). The installer is per-user
-and never asks for administrator rights. The portable build is a single self-contained
-`TaskbarFold.exe` with no .NET prerequisite.
+and never asks for administrator rights. Extract both portable files to the same folder.
+`TaskbarFold.exe` includes its .NET runtime and `TaskbarFold.Launcher.exe` handles group clicks.
+Keep the two files together when moving or updating the portable app.
 
 ## Use
 
@@ -82,18 +82,39 @@ updates. Rather than ship something that quietly stops working, TaskbarFold prep
 shortcut correctly — with the group's own `AppUserModelID` and a multi-resolution icon —
 and hands it to you highlighted in Explorer. The last drag is yours.
 
+## Optional usage statistics
+
+TaskbarFold starts with usage reporting off. The first time you open settings, you can
+allow or decline it. You can change your choice in **Preferences → Privacy**. The choice
+is stored separately in `%LOCALAPPDATA%\TaskbarFold\usage-consent`.
+
+When enabled, the app sends the package type, version, random installation and session
+IDs, sequence number and feature counters to MindSell over HTTPS. It sends a heartbeat
+about once per minute while open. It never includes app names, paths, search text or
+group contents. Turning reporting off stops transmission, drops queued events and
+removes the local installation identifier. The [usage notice](https://taskbarfold.duckapps.ru/en/#privacy)
+describes retention. The update check is controlled separately.
+
 ## How it works
 
 ```
 TaskbarFold.exe                 Settings window; the resident sits in the tray
-TaskbarFold.exe --group <GUID>  Signals the resident to show that group
+TaskbarFold.Launcher.exe --group <GUID>  Opens a group from a pinned shortcut
+TaskbarFold.exe --group <GUID>  Compatible sender for older shortcuts
+TaskbarFold.exe --restore-shortcuts  Restores this copy's pins to the main EXE
 TaskbarFold.exe --tray          Starts the resident without opening settings
 ```
 
-The pinned shortcut runs the `--group` form. That process creates no UI at all: it
-connects to the per-user named pipe `TaskbarFold.{SID}`, sends the group id and the
-cursor position, and exits. The resident shows a window it built at startup. If no
-resident is listening it starts one and retries exactly once.
+The native launcher sends the group ID and cursor position through the per-user
+`TaskbarFold.{SID}` pipe. If needed, it starts the adjacent resident with `--tray`.
+The resident prepares the requested group first, warms the rest at idle, and
+refreshes cached tiles in the background. The opening animation takes 90 ms.
+
+Setup updates existing group shortcuts in place. Starting a portable copy repairs
+only shortcuts that point to that copy. If the launcher is missing, run the main
+EXE to repair its pins. A renamed main EXE also uses the compatible sender.
+To roll back, exit the resident, run `TaskbarFold.exe --restore-shortcuts`, check
+that it succeeded, then remove the launcher before restarting the main EXE.
 
 Each group's `AppUserModelID` is `TaskbarFold.Group.{guid}`. Without a distinct value per
 group, Windows collapses every pinned group into a single taskbar button, since they all
@@ -101,7 +122,9 @@ point at the same executable.
 
 ## Building
 
-Requires the .NET 8 SDK on Windows.
+Requires the .NET 8 SDK on Windows. For the native x64 launcher use PowerShell 7,
+Visual Studio C++ tools and the Windows SDK, or pass `-Zig <absolute-path-to-zig.exe>`
+to the build script (tested with Zig 0.14.1).
 
 ```bash
 dotnet test TaskbarFold.sln
@@ -111,7 +134,14 @@ dotnet test TaskbarFold.sln
 dotnet publish src/TaskbarFold.App/TaskbarFold.App.csproj -c Release -o artifacts/publish
 ```
 
-The result is a single self-contained `artifacts/publish/TaskbarFold.exe`.
+```powershell
+./src/TaskbarFold.Launcher/build.ps1
+# Run in a test profile without a running TaskbarFold
+./tests/TaskbarFold.Integration/Test-Launcher.ps1
+```
+
+Package both EXEs from `artifacts/publish`. A plain .NET build also works without
+the native tools, using the compatible sender.
 
 ### Layout
 
@@ -121,6 +151,7 @@ src/TaskbarFold.Core/     Domain logic and Win32 wrappers — no UI framework
   Services/               GroupRepository, ShortcutResolver, IconCache
   Interop/                ShellLink, IconExtractor, TaskbarInfo, AppxResolver
 src/TaskbarFold.App/      WPF: windows, view models, tray, entry point
+src/TaskbarFold.Launcher/ Native x64 sender for pinned groups
 tests/TaskbarFold.Tests/  xUnit over Core
 ```
 
@@ -202,6 +233,13 @@ Windows protects the `Policies` hive from ordinary users, so in practice it is H
 |---|---|---|
 | `DisableUpdateCheck` | `DWORD` = 1 | No checks at all; the setting is disabled and explained in the UI |
 | `UpdateFeedUrl` | `String` | Point at your own feed (absolute HTTPS only) |
+
+Run the new installer to update an existing installation. Setup reuses the install
+directory and the current startup setting, keeps `%APPDATA%\TaskbarFold` intact, and
+retargets existing group shortcuts when moving from a portable copy. It starts the
+installed version in the tray after the update. A fresh interactive installation opens
+settings. Setup also writes a `TaskbarFold.installed` marker to distinguish installed
+builds from portable ones.
 
 The installer supports unattended deployment:
 

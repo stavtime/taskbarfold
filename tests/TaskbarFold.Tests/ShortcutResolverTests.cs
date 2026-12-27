@@ -7,6 +7,21 @@ namespace TaskbarFold.Tests;
 
 public sealed class ShortcutResolverTests
 {
+    [Fact]
+    public void BackgroundCheck_UsesOriginalPathWhenShortcutChanges()
+    {
+        using var temp = new TestDirectory();
+        var source = temp.File("new.txt");
+        File.WriteAllText(source, "content");
+        var model = Shortcut.FromPath(temp.File("old.txt"));
+        var snapshot = model.Snapshot();
+        model.Target = source;
+        var resolver = new ShortcutResolver();
+        resolver.Check(snapshot).State.Should().Be(ShortcutState.Missing);
+        resolver.Check(model).State.Should().Be(ShortcutState.Ok);
+        snapshot.Id.Should().Be(model.Id);
+    }
+
     private const string ProgramFiles = @"C:\Program Files";
 
     private static ShortcutResolver ResolverFor(FakeFileSystem fs) =>

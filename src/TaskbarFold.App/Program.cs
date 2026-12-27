@@ -16,6 +16,16 @@ public static class Program
     [STAThread]
     public static int Main(string[] args)
     {
+        // Setup runs this after copying the executable and before starting the resident.
+        if (args is ["--migrate-shortcuts"] or ["--restore-shortcuts"])
+        {
+            var restore = args[0] == "--restore-shortcuts";
+            return Environment.ProcessPath is { } executable &&
+                new PinService().MigrateLinks(executable, localOnly: restore, restore: restore)
+                ? 0
+                : 1;
+        }
+
         var options = CommandLineOptions.Parse(args);
 
         if (options.Error is not null)
@@ -38,6 +48,7 @@ public static class Program
 
     private static int RunSignalMode(Guid groupId)
     {
+        OpeningTrace.Mark("managed-sender");
         var (x, y) = TaskbarInfo.Instance.GetCursorPosition();
         var message = new PipeMessage(PipeProtocol.ShowGroup, groupId, x, y);
 

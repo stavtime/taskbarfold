@@ -39,6 +39,10 @@
             <ColumnDefinition Width="300" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
 
         <!-- ================================================================ Navigation -->
         <DockPanel Grid.Column="0" Margin="12,4,8,12">
@@ -606,6 +610,25 @@
                             </DockPanel>
                         </Border>
 
+                        <TextBlock Text="{x:Static t:Text.Privacy}" Style="{StaticResource SectionText}" Margin="0,20,0,8" />
+
+                        <Border Style="{StaticResource SettingRow}">
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Left" Text="&#xE72E;" Style="{StaticResource RowGlyph}"
+                                           VerticalAlignment="Top" />
+                                <StackPanel>
+                                    <CheckBox Style="{StaticResource ToggleSwitch}"
+                                              IsChecked="{Binding ShareUsageStatistics, Mode=TwoWay}"
+                                              Content="{x:Static t:Text.ShareUsage}" />
+                                    <TextBlock Text="{x:Static t:Text.UsageDescription}" Style="{StaticResource MutedText}"
+                                               TextWrapping="Wrap" Margin="0,6,0,6" />
+                                    <TextBlock Style="{StaticResource BodyText}" FontSize="13">
+                                        <Hyperlink Command="{Binding OpenUsageDetailsCommand}" Foreground="{DynamicResource AccentTextBrush}"><Run Text="{x:Static t:Text.UsageDetails}" /></Hyperlink>
+                                    </TextBlock>
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+
                         <TextBlock Text="{x:Static t:Text.Updates}" Style="{StaticResource SectionText}" Margin="0,20,0,8" />
 
                         <Border Style="{StaticResource SettingRow}">
@@ -685,6 +708,31 @@
                     </DockPanel>
                 </Border>
             </Grid>
+        </Border>
+
+        <!-- An in-window choice only. The tray resident never creates this view on its own. -->
+        <Border Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource Card}" Margin="12,10,12,12" Padding="16,12"
+                Background="{DynamicResource InfoBarBrush}"
+                Visibility="{Binding NeedsUsageDecision, Converter={StaticResource BoolToVisibility}}">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Left" Text="&#xE72E;" Style="{StaticResource Glyph}" FontSize="20"
+                           Foreground="{DynamicResource AccentTextBrush}" Margin="0,2,14,0" VerticalAlignment="Top" />
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="20,0,0,0">
+                    <Button Content="{x:Static t:Text.DeclineUsage}" Command="{Binding DeclineUsageCommand}"
+                            MinWidth="108" HorizontalContentAlignment="Center" />
+                    <Button Content="{x:Static t:Text.AllowUsage}" Command="{Binding AllowUsageCommand}"
+                            MinWidth="108" HorizontalContentAlignment="Center" Margin="8,0,0,0" />
+                </StackPanel>
+                <StackPanel>
+                    <TextBlock Text="{x:Static t:Text.UsagePrompt}" Style="{StaticResource SubtitleText}" />
+                    <TextBlock Text="{x:Static t:Text.UsageDescription}" Style="{StaticResource BodyText}"
+                               FontSize="13" TextWrapping="Wrap" Margin="0,4,0,4" />
+                    <TextBlock Style="{StaticResource MutedText}" FontSize="13" TextWrapping="Wrap">
+                        <Run Text="{x:Static t:Text.UsageChoiceHint}" />
+                        <Hyperlink Command="{Binding OpenUsageDetailsCommand}" Foreground="{DynamicResource AccentTextBrush}"><Run Text="{x:Static t:Text.UsageDetails}" /></Hyperlink>
+                    </TextBlock>
+                </StackPanel>
+            </DockPanel>
         </Border>
     </Grid>
 </Window>

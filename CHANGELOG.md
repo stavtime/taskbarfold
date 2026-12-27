@@ -6,8 +6,16 @@ and the project uses [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.1.0] — 2026-12-27
+
 ### Added
 
+- A native Windows launcher opens pinned groups without loading the managed runtime
+  for every click. Keep both executables together in the portable package.
+- Setup and upgrades preserve group shortcuts and start-up preferences. The installer
+  is available in Russian and English.
+- Optional usage reporting with an explicit choice in settings. Change the choice in
+  Preferences at any time. App names, paths and search queries stay on the computer.
 - **Emoji group icons.** Pick an emoji for a group from a quick palette or type your own
   (`Win`+`.`). Rendered in full colour through Direct2D with `ENABLE_COLOR_FONT` —
   GDI+ and WPF both draw colour fonts as flat black silhouettes, so neither could be
@@ -129,5 +137,6 @@ First working build. Covers milestones M0 through M5 of `PROJECT.md`.
 - The acrylic backdrop needs Windows 11 build 22621 or newer; older systems get a
   solid colour with transparency.
 
-[Unreleased]: https://github.com/stavtime/taskbarfold/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/stavtime/taskbarfold/releases/tag/v0.1.0
+[Unreleased]: https://github.com/stavtime/taskbarfold/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/stavtime/taskbarfold/releases/tag/v1.1.0
+[0.1.0]: https://github.com/stavtime/taskbarfold/releases/tag/SOFT
